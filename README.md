@@ -45,7 +45,7 @@ Playground.page({
 
 Only `about.name`, one preview and `code` are required. A part you leave out is not drawn.
 
-- **Settings** can be sliders, numbers, choices, switches, colors or text. Mark one `previewOnly` when it changes what is shown but not the code. Panels that share a `category` are grouped under one heading.
+- **Settings** can be sliders, numbers, choices, switches, colors or text. Mark one `previewOnly` when it changes what is shown but not the code. Panels that share a `category` are grouped under one heading. The person can fold the whole column away; its icons stay, and any of them brings it back.
 - **Previews** are laid out as `center`, `board` (several things at their own sizes) or `page` (full width, scrolls).
 - **Presets** give each named set of values its own tab.
 - **Code** can return several snippets, such as CSS and HTML.

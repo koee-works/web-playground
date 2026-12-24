@@ -175,7 +175,7 @@
     },
     drawer: {
       title: 'Export',
-      menuLabel: 'Export drawer',
+      menuLabel: 'Export Drawer',
       icon: 'download',
       head: [
       "<div class=\"seg\" id=\"scope-seg\">",

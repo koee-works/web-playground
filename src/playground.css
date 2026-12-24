@@ -494,6 +494,9 @@ input:focus-visible,
   .dock-bar .notch:not(:last-child)::after { display: none; }
 }
 .dockbody { overflow-y: auto; min-height: 0; }
+/* The arrow points the way the column will go. */
+#dock-fold .ico { transition: transform .15s; }
+.playground[data-dock="closed"] #dock-fold .ico { transform: scaleX(-1); }
 .dockrail-sep { height: 5px; display: grid; align-items: center; }
 .dockrail-sep::before { content: ""; height: 1px; margin: 0 var(--sp-4); background: var(--line); }
 /* A category's heading stays in view while its panels scroll. */
@@ -537,6 +540,25 @@ input:focus-visible,
     border-left: 0; border-top: 1px solid var(--line-soft);
   }
   .dock-grip { display: none; }
+  .playground[data-dock="open"] #dock-fold .ico { transform: rotate(90deg); }
+}
+
+/* Folded: the panels and their handle go, the icons keep the window's right
+   edge, and the canvas and the drawer take the width. */
+@media (min-width: 641px) {
+  .playground[data-dock="closed"] .dock { width: auto; border-top: 0; grid-template-columns: auto; }
+  .playground[data-dock="closed"] :is(.dockbody, .dock-grip) { display: none; }
+  .playground[data-dock="closed"] :is(.dockrail, .dock-bar) { border-right: 0; }
+}
+@media (min-width: 901px) {
+  .playground[data-dock="closed"] .dock:has(> .dock-bar) { width: 0; border: 0; }
+  .playground[data-dock="closed"]:has(.dock-bar) .canvas-wrap { padding-right: calc(24px + 2 * var(--sp-5) + var(--notch-r) + 1px); }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .playground[data-dock="closed"] .shell-main {
+    grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr);
+  }
+  .playground[data-dock="closed"] .dock { grid-column: 3; }
 }
 
 /* ---- phone ----
@@ -551,6 +573,7 @@ input:focus-visible,
 
 @media (max-width: 640px) {
   .menu-pop .phone-only { display: flex; }
+  .menu-pop .wide-only { display: none; }
   .menu-pop .menu-rule.phone-only { display: block; }
   .pairing { display: none; }
 

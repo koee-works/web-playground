@@ -63,6 +63,7 @@
      offerFile({ text, type, localName, hostedName, hostedToast })
      setBusy(busy, label), showIntro(), showShell(), isShellShown()
      openPanel(id), togglePanel(id), setPanel(id, open)
+     setDock(open), dockOpen()   the column of panels; its icons always show
      setDrawer(open), drawerOpen(), setDrawerTitle(text)
      setZoomVisible(visible), setSurfacesVisible(visible), pairing(), copy(text, msg)
 
@@ -138,6 +139,7 @@
     var ICONS = {
       'pg-output': '<path d="M11 7H7v18h4v-3H10V10h1zM21 7h4v18h-4v-3h1V10h-1zM14 14h4v4h-4z"/>',
       'pg-settings': '<path fill="currentColor" d="M4 8h12v2H4zM22 8h6v2h-6zM17 5h4v8h-4zM4 22h5v2H4zM15 22h13v2H15zM10 19h4v8h-4z"/>',
+      'pg-fold': '<path fill="currentColor" d="M10 5h4v4h-4zM14 9h4v4h-4zM18 13h4v6h-4zM14 19h4v4h-4zM10 23h4v4h-4z"/>',
       'pg-about': '<path fill="currentColor" d="M14 6h4v4h-4zM11 14h7v9h3v3H11v-3h3v-6h-3z"/>'
     },
         GRID = {};
@@ -479,26 +481,64 @@
     }
     function openPanel(pid) {
       if (isPhone()) { setSheet(pid); return; }
+      setDock(true);
       setPanel(pid, true);
       byId(pid).scrollIntoView({ block: 'nearest' });
     }
     // The rail's own gesture: closed opens and scrolls to it, open closes it.
+    // With the column folded away it brings the column back at that panel.
     // On a phone the same gesture opens and closes the panel's sheet.
     function togglePanel(pid) {
       if (isPhone()) { setSheet(sheet === pid ? '' : pid); return; }
-      if (byId(pid).getAttribute('data-open') === 'true') setPanel(pid, false);
+      if (dockIsOpen() && byId(pid).getAttribute('data-open') === 'true') setPanel(pid, false);
       else openPanel(pid);
     }
     function syncDockRail() {
-      Array.prototype.forEach.call(document.querySelectorAll('.dockrail button'), function (b) {
+      Array.prototype.forEach.call(document.querySelectorAll('.dockrail [data-pg]'), function (b) {
         var g = byId(b.getAttribute('data-pg'));
-        b.setAttribute('aria-selected', g && g.getAttribute('data-open') === 'true' ? 'true' : 'false');
+        b.setAttribute('aria-selected', g && dockIsOpen() && g.getAttribute('data-open') === 'true' ? 'true' : 'false');
       });
+    }
+
+    /* The whole column folds away to give the canvas its width. The icons
+       stay, against the edge of the window. A phone has sheets instead. */
+    function dockIsOpen() { return root.getAttribute('data-dock') !== 'closed'; }
+    function showDock(isOpen) {
+      root.setAttribute('data-dock', isOpen ? 'open' : 'closed');
+      var b = byId('dock-fold');
+      b.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      b.title = (isOpen ? 'Collapse' : 'Expand') + ' Settings Column';
+      b.setAttribute('aria-label', 'Settings Column');
+      syncDockRail();
+    }
+    function setDock(isOpen) {
+      if (!panels.length || isOpen === dockIsOpen()) return;
+      showDock(isOpen);
+      shell.dockClosed = !isOpen;
+      saveShell();
     }
 
     // Notched, each category's icons get a notch of their own; in the strip a
     // rule divides them.
     var iconRail = byId('dockrail'), cluster = iconRail, clusters = 0;
+    if (panels.length) {
+      var fold = document.createElement('button');
+      fold.type = 'button';
+      fold.id = 'dock-fold';
+      fold.innerHTML = icon('pg-fold', 16);
+      fold.setAttribute('aria-controls', 'dockbody');
+      fold.addEventListener('click', function () { setDock(!dockIsOpen()); });
+      if (notched) {
+        clusters++;
+        cluster = iconRail.appendChild(document.createElement('div'));
+        cluster.className = 'notch';
+        cluster.setAttribute('role', 'presentation');
+        cluster.appendChild(fold);
+      } else {
+        iconRail.appendChild(fold);
+        iconRail.appendChild(document.createElement('span')).className = 'dockrail-sep';
+      }
+    }
     panels.forEach(function (p, i) {
       if (notched && (!i || startsCategory(i))) {
         clusters++;
@@ -526,7 +566,7 @@
     syncDockRail();
     // The drawer is kept clear of the notch, which grows with the icons.
     if (notched) {
-      root.style.setProperty('--dock-notch-h', 'calc(' + panels.length + ' * (24px + var(--sp-4)) + ' +
+      root.style.setProperty('--dock-notch-h', 'calc(' + (panels.length + 1) + ' * (24px + var(--sp-4)) + ' +
         clusters + ' * (2 * var(--sp-5) + var(--sp-6)))');
     }
 
@@ -544,11 +584,12 @@
 
     /* Sizes the person has set by dragging. Kept apart from the tool's own
        data: this is how the window is arranged, not what it shows. */
-    var shell = { dockW: 0, pgH: {} };
+    var shell = { dockW: 0, dockClosed: false, pgH: {} };
     try {
       var got = JSON.parse(store(keys.shell) || 'null');
       if (got && typeof got === 'object') {
         shell.dockW = +got.dockW || 0;
+        shell.dockClosed = got.dockClosed === true;
         shell.pgH = (got.pgH && typeof got.pgH === 'object') ? got.pgH : {};
       }
     } catch (e) {}
@@ -582,6 +623,7 @@
 
     if (panels.length) {
       var dock = byId('dock');
+      showDock(!shell.dockClosed);
       if (shell.dockW) dock.style.setProperty('--dock-w', shell.dockW + 'px');
       grip(byId('dock-grip'), {
         min: 232,
@@ -763,10 +805,18 @@
         var help = list.map(function (m) { return m.name; }).indexOf('Help');
         list.splice(help === -1 ? list.length : help, 0, view);
       }
-      if (drawerOpts) {
-        if (view.items.length) view.items.push(null);
+      if (view.items.length && (panels.length || drawerOpts)) view.items.push(null);
+      if (panels.length) {
         view.items.push({
-          label: (drawerOpts.menuLabel || ((drawerOpts.title || 'Output').replace(/\s*—.*$/, '') + ' drawer')),
+          label: 'Settings Column',
+          wideOnly: true,
+          on: dockIsOpen,
+          run: function () { setDock(!dockIsOpen()); }
+        });
+      }
+      if (drawerOpts) {
+        view.items.push({
+          label: (drawerOpts.menuLabel || ((drawerOpts.title || 'Output').replace(/\s*—.*$/, '') + ' Drawer')),
           on: function () { return isDrawerOpen(); },
           run: function () { setDrawer(!isDrawerOpen()); }
         });
@@ -816,6 +866,7 @@
           mb.appendChild(mk);
           mb._item = it;
           if (it.phoneOnly) mb.classList.add('phone-only');
+          if (it.wideOnly) mb.classList.add('wide-only');
           if (!it.run) mb.disabled = true;
           mb.addEventListener('click', function () {
             closeMenus();
@@ -869,6 +920,8 @@
       openPanel: openPanel,
       togglePanel: togglePanel,
       setPanel: setPanel,
+      setDock: setDock,
+      dockOpen: dockIsOpen,
       setDrawer: setDrawer,
       drawerOpen: function () { return isDrawerOpen(); },
       isPhone: isPhone,
