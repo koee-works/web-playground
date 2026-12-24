@@ -55,6 +55,19 @@
 .rows th, .rows td { padding: var(--sp-7) var(--sp-8); text-align: right; border-bottom: 1px solid var(--line-soft);
   font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rows th { font-weight: var(--strong-weight); position: sticky; top: 0; background: var(--page); }
+.rows th:has(button) { padding: 0; }
+.rows th button { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--sp-5); width: 100%;
+  min-height: 36px; padding: 0 var(--sp-8); background: none; border: 0; border-radius: var(--radius);
+  color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.rows th button:hover { background: var(--panel); }
+.rows th button:focus-visible { outline-offset: -2px; }
+/* The arrow keeps its room when hidden, so columns do not shift. */
+.rows th svg { flex: 0 0 auto; visibility: hidden; }
+.rows th:not([aria-sort]) button:hover svg { visibility: visible; opacity: .4; }
+.rows th[aria-sort] svg { visibility: visible; opacity: 1; }
+.rows th[aria-sort="descending"] svg { transform: rotate(180deg); }
+.rows th:not(:nth-child(2)) button { flex-direction: row-reverse; justify-content: flex-start; }
+.rows th:nth-child(2) button { justify-content: flex-start; }
 .rows th:nth-child(2), .rows td:nth-child(2) { text-align: left; white-space: normal; width: 60%; }
 
 @media (max-width: 900px) {
@@ -71,5 +84,6 @@
   .week td button { height: 26px; }
   .rows { font-size: var(--fs-sm); }
   .rows th, .rows td { padding: var(--sp-7) var(--sp-4); }
+  .rows th button { min-height: 44px; padding: 0 var(--sp-4); }
   .rows .wide { display: none; }
 }

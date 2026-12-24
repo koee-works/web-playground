@@ -259,30 +259,65 @@
 
   /* ---------------- the table ---------------- */
 
-  function tableView(el) {
+  // `first` is the direction a column's first click gives: numbers start from
+  // the largest, names from A.
+  var COLUMNS = [
+    { id: 'rank', label: '#', text: function (z) { return z.rank; } },
+    { id: 'name', label: 'Street', first: 'ascending', text: function (z) { return z.name; } },
+    { id: 'delay', label: 'Delay', first: 'descending', text: function (z, o) {
+      return o.measure === 'minutes' ? z.delay.toFixed(1) + ' min' : Math.round(z.delay * 100) + '%'; } },
+    { id: 'speed', label: 'Now, mph', first: 'descending', text: function (z) { return z.speed.toFixed(1); } },
+    { id: 'clear', label: 'Clear, mph', cls: 'wide', first: 'descending', text: function (z) { return z.clear.toFixed(1); } },
+    { id: 'calls', label: 'Calls', first: 'descending', text: function (z) { return z.calls.length; } }
+  ];
+
+  function tableView(el, first) {
+    var ctx = first, by = COLUMNS[2], way = 'descending';
     var root = el.appendChild(make('div', 'traffic sheet'));
     var title = root.appendChild(make('h2'));
     var sub = root.appendChild(make('p', 'hint'));
     var table = root.appendChild(make('table', 'rows'));
-    return function (ctx) {
-      var o = options(ctx.values), rows = WEEK.streets(o);
+    var top = table.appendChild(make('thead')).appendChild(make('tr'));
+    var body = table.appendChild(make('tbody'));
+    // The header is built once, so sorting from the keyboard keeps its place.
+    var heads = COLUMNS.map(function (c) {
+      var th = top.appendChild(make('th', c.cls));
+      th.scope = 'col';
+      // The rank is the order of delay already, so it stays a plain label.
+      if (!c.first) { th.textContent = c.label; return th; }
+      var b = th.appendChild(make('button', '', c.label));
+      b.type = 'button';
+      b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 8 6" width="8" height="6" aria-hidden="true">' +
+        '<path d="M0 6l4-6 4 6z" fill="currentColor"/></svg>');
+      b.addEventListener('click', function () {
+        way = by !== c ? c.first : way === 'ascending' ? 'descending' : 'ascending';
+        by = c;
+        draw();
+      });
+      return th;
+    });
+
+    function compare(a, b) {
+      var d = by.id === 'name' ? a.name.localeCompare(b.name, 'en', { numeric: true })
+        : by.id === 'calls' ? a.calls.length - b.calls.length : a[by.id] - b[by.id];
+      // Equal rows keep the worst delay first, whichever way the column runs.
+      return (way === 'ascending' ? d : -d) || a.rank - b.rank;
+    }
+    function draw() {
+      var o = options(ctx.values);
       title.textContent = 'Every Street, ' + T.formatTime(o.time);
-      sub.textContent = 'Worst first. Calls are the vehicle-related 311 calls within ' + o.radius + ' m, over ' +
+      sub.textContent = '# ranks the delays, worst first. Calls are the vehicle-related 311 calls within ' + o.radius + ' m, over ' +
         (o.window === 1 ? 'one hour' : o.window + ' hours') + '.';
-      table.textContent = '';
-      var top = table.appendChild(make('thead')).appendChild(make('tr'));
-      [['#'], ['Street'], ['Delay'], ['Now, mph'], ['Clear, mph', 'wide'], ['Calls']].forEach(function (h) {
-        top.appendChild(make('th', h[1], h[0])).scope = 'col';
+      heads.forEach(function (th, i) {
+        if (COLUMNS[i] === by) th.setAttribute('aria-sort', way); else th.removeAttribute('aria-sort');
       });
-      var body = table.appendChild(make('tbody'));
-      rows.forEach(function (z) {
+      body.textContent = '';
+      WEEK.streets(o).sort(compare).forEach(function (z) {
         var tr = body.appendChild(make('tr'));
-        [[z.rank], [z.name], [o.measure === 'minutes' ? z.delay.toFixed(1) + ' min' : Math.round(z.delay * 100) + '%'],
-         [z.speed.toFixed(1)], [z.clear.toFixed(1), 'wide'], [z.calls.length]].forEach(function (d) {
-          tr.appendChild(make('td', d[1], d[0]));
-        });
+        COLUMNS.forEach(function (c) { tr.appendChild(make('td', c.cls, c.text(z, o))); });
       });
-    };
+    }
+    return function (next) { ctx = next; draw(); };
   }
 
   /* ---------------- code ---------------- */
@@ -399,7 +434,7 @@
       { id: 'week', name: 'Week', layout: 'page', render: weekView,
         hint: 'Pick a hotspot on the map first to see that street\u2019s week.' },
       { id: 'table', name: 'Table', layout: 'page', render: tableView,
-        hint: 'The Code drawer has these rows as a CSV file.' }
+        hint: 'Click a column to sort it, and again to reverse it. The Code drawer has these rows as a CSV file.' }
     ],
     code: code,
     start: function (ctx) { api = ctx.api; }

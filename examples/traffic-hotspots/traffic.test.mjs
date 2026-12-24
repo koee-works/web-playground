@@ -158,6 +158,33 @@ test('heat and calls follow every theme, unless they have a color of their own',
   assert.match(await got(), new RegExp(`heat: '${own}', call: '#fbfaf7'`));
 });
 
+test('the table sorts by any column, both ways, and keeps its order as the time changes', async () => {
+  const p = await open(browser, PAGE);
+  await p.click('[data-view="table"]'); await settle(p);
+  const col = n => p.locator(`.rows tbody td:nth-child(${n})`).allTextContents();
+  const head = name => p.locator('.rows th button', { hasText: name });
+  const sorted = (l, up) => l.map(parseFloat).every((v, i, a) => !i || (up ? a[i - 1] <= v : a[i - 1] >= v));
+  const arrow = () => p.locator('.rows th[aria-sort]').evaluateAll(t => t.map(x => [x.textContent, x.ariaSort].join(' ')));
+  assert.deepEqual(await arrow(), ['Delay descending']);
+  for (const [n, name] of [[4, 'Now, mph'], [5, 'Clear, mph'], [6, 'Calls'], [3, 'Delay']]) {
+    await head(name).click();
+    assert.ok(sorted(await col(n), false), name + ' down');
+    await head(name).click();
+    assert.ok(sorted(await col(n), true), name + ' up');
+    assert.deepEqual(await arrow(), [name + ' ascending']);
+  }
+  // Street names go in number order: 2nd Ave before 10th Ave. The keyboard works, and keeps its place.
+  await head('Street').focus();
+  await p.keyboard.press('Enter');
+  const names = (await col(2)).map(s => s.match(/^(\d+)/)?.[1]).filter(Boolean);
+  assert.ok(sorted(names, true), names.join());
+  await p.keyboard.press('Enter');
+  assert.deepEqual(await arrow(), ['Street descending']);
+  await p.locator('[data-setting="hour"] select').selectOption({ label: '8 AM' }); await settle(p);
+  assert.deepEqual(await arrow(), ['Street descending']);
+  assert.deepEqual(p.errors, []);
+});
+
 test('phone: every preview fits the width', async () => {
   const p = await open(browser, PAGE, { width: 390, height: 844 });
   for (const v of ['map', 'week', 'table']) {
