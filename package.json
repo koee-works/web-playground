@@ -7,7 +7,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"test/*.test.mjs\" \"examples/**/*.test.mjs\"",
-    "bundle": "node scripts/bundle.mjs"
+    "bundle": "node scripts/bundle.mjs",
+    "site": "node scripts/site.mjs",
+    "pictures": "node scripts/pictures.mjs"
   },
   "dependencies": {
     "dither-shadow": "github:koee-works/dither-shadow"

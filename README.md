@@ -4,16 +4,19 @@
 
 Playground supplies the structure: settings, previews, presets, undo, saving, share links, the code drawer and the phone layout. Each library has its own page, which says what goes in them. It is plain JavaScript and CSS with no build step and no dependencies.
 
+**[Try it live](https://koee-works.github.io/web-playground/)**
+
+![The Traffic Hotspots page playing a Wednesday evening of Manhattan traffic on a map, with its settings and code beside it](docs/images/playing.gif)
+
 ## Examples
 
-| Example | What it shows about Playground |
+| | |
 | --- | --- |
-| [Dither Shadow](examples/dither-shadow) | A full design tool for a [CSS shadow library](https://github.com/koee-works/dither-shadow) |
-| [Geist Pixel](examples/geist-pixel) | A font showcase: scrolling previews, presets and a glyph browser |
-| [Traffic Hotspots](examples/traffic-hotspots) | A data library: a week of Manhattan traffic delays and 311 calls, played on a map |
-| [Box Shadow](examples/box-shadow) | The smallest useful page, to copy when adding your own |
+| [![Dither Shadow's page](docs/images/dither-shadow.webp)](https://koee-works.github.io/web-playground/dither-shadow/) | **Dither Shadow**<br>A full design tool for a [CSS shadow library](https://github.com/koee-works/dither-shadow).<br>[Try it live](https://koee-works.github.io/web-playground/dither-shadow/) or [see the code](examples/dither-shadow) |
+| [![Geist Pixel's page](docs/images/geist-pixel.webp)](https://koee-works.github.io/web-playground/geist-pixel/) | **Geist Pixel**<br>A font showcase: scrolling previews, presets and a glyph browser.<br>[Try it live](https://koee-works.github.io/web-playground/geist-pixel/) or [see the code](examples/geist-pixel) |
+| [![Traffic Hotspots' page](docs/images/traffic-hotspots.webp)](https://koee-works.github.io/web-playground/traffic-hotspots/) | **Traffic Hotspots**<br>A data library: a week of Manhattan traffic delays and 311 calls, played on a map.<br>[Try it live](https://koee-works.github.io/web-playground/traffic-hotspots/) or [see the code](examples/traffic-hotspots) |
 
-[How to run them, and what to look at in each](examples/README.md).
+[Box Shadow](examples/box-shadow) is the smallest useful page, to copy when adding your own. [How to run the examples, and what to look at in each](examples/README.md).
 
 ## Add a library
 
@@ -78,6 +81,12 @@ npm run bundle -- examples/dither-shadow
 ```
 
 This writes `out/dither-shadow/`, one HTML file with its fonts beside it, ready to host anywhere.
+
+## The demo site
+
+Every change to `main` publishes [the site](https://koee-works.github.io/web-playground/) again. It has a home page, from `site/`, and every folder in `examples/`. To see it before that, run `npm run site` and open `out/site/index.html`. A new example is published on its own, but the home page and the table above need a line for it.
+
+`npm run pictures` takes the pictures in `docs/images/` again. It needs `ffmpeg`.
 
 ## Test
 

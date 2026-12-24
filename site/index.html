@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web Playground</title>
+<meta name="description" content="Playground turns a library into something you can try. Adjust the settings, see the result and copy the code.">
+<meta property="og:title" content="Web Playground">
+<meta property="og:description" content="Playground turns a library into something you can try.">
+<meta property="og:image" content="https://koee-works.github.io/web-playground/images/traffic-hotspots.webp">
+<link rel="stylesheet" href="../examples/geist-pixel/font.css">
+<link rel="stylesheet" href="../node_modules/dither-shadow/dist/dither-shadow.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top">
+  <h1>Playground turns a library into something you can try</h1>
+  <p>Change a setting, see what it does, and copy the code. Each library gets its own page, and Playground supplies the controls. Here are three.</p>
+</header>
+
+<main>
+  <article class="example">
+    <a class="shot" href="dither-shadow/" tabindex="-1" aria-hidden="true" data-dither-shadow><img src="images/dither-shadow.webp" width="1600" height="1147" alt=""></a>
+    <div class="words">
+      <h2>Dither Shadow</h2>
+      <p>A CSS library that draws shadows out of dots. Shape one on a real component, set its hover and focus states, and export the CSS. The shadows on this page are made with it.</p>
+      <a class="button" href="dither-shadow/">Try Dither Shadow</a>
+      <a class="source" href="https://github.com/koee-works/dither-shadow">Library source</a>
+    </div>
+  </article>
+
+  <article class="example">
+    <a class="shot" href="geist-pixel/" tabindex="-1" aria-hidden="true" data-dither-shadow><img src="images/geist-pixel.webp" width="1600" height="1147" alt="" loading="lazy"></a>
+    <div class="words">
+      <h2>Geist Pixel</h2>
+      <p>A pixel typeface by Vercel, and the one in these headings. Type your own words, change the shape of every pixel, and browse all the glyphs.</p>
+      <a class="button" href="geist-pixel/">Try Geist Pixel</a>
+      <a class="source" href="https://github.com/vercel/geist-font">Font source</a>
+    </div>
+  </article>
+
+  <article class="example">
+    <a class="shot" href="traffic-hotspots/" tabindex="-1" aria-hidden="true" data-dither-shadow><img src="images/traffic-hotspots.webp" width="1600" height="1147" alt="" loading="lazy"></a>
+    <div class="words">
+      <h2>Traffic Hotspots</h2>
+      <p>A week of Manhattan traffic, from New York City open data. Play it on the map, find the worst delays at any hour, and see the 311 calls around them.</p>
+      <a class="button" href="traffic-hotspots/">Try Traffic Hotspots</a>
+      <a class="source" href="https://github.com/koee-works/web-playground/tree/main/examples/traffic-hotspots">Library source</a>
+    </div>
+  </article>
+
+  <section class="own">
+    <h2>Show your own library</h2>
+    <p>Give this to your AI assistant, with the blanks filled in. It covers choosing the settings, building the page and checking it.</p>
+    <div class="prompt">
+      <p id="prompt">Read https://raw.githubusercontent.com/koee-works/web-playground/main/docs/showcase-a-library.md and follow it to show [your library] in Playground. It’s for [who will use it], so they can [what they want to find out or make].</p>
+      <button class="button" id="copy" type="button">Copy Prompt</button>
+      <span id="copied" role="status"></span>
+    </div>
+    <p>To write the page yourself, start from <a href="box-shadow/">Box Shadow</a>, the smallest useful one, and <a href="https://github.com/koee-works/web-playground#by-hand">the steps in the README</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/koee-works/web-playground">Playground on GitHub</a>
+  <a href="https://github.com/koee-works/web-playground/blob/main/THIRD-PARTY-NOTICES.md">Licenses</a>
+</footer>
+
+<script src="../node_modules/dither-shadow/dist/dither-shadow.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
