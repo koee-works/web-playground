@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test \"test/*.test.mjs\" \"pages/**/*.test.mjs\"",
+    "test": "node --test \"test/*.test.mjs\" \"examples/**/*.test.mjs\"",
     "bundle": "node scripts/bundle.mjs"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Bundle a library page into one folder that can be served or published.
-     node scripts/bundle.mjs pages/dither-shadow     → out/dither-shadow/
+     node scripts/bundle.mjs examples/dither-shadow     → out/dither-shadow/
    Stylesheets and scripts are inlined as they are, unminified. Files that a
    stylesheet points at are copied beside the page. */
 import fs from 'node:fs';

@@ -1,0 +1,68 @@
+/* The font page's own parts: specimen, sizes, in use and the glyph grid.
+   The window and its controls come from playground.css. */
+@font-face {
+  font-family: "Geist Pixel";
+  src: url("fonts/GeistPixelVF.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.type { overflow-wrap: anywhere; white-space: pre-wrap; margin: 0; }
+.specimen { text-align: center; max-width: 1100px; }
+
+/* ---- sizes ---- */
+.sizes { padding: var(--sp-24); }
+.size-line { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: baseline;
+  gap: var(--sp-14); padding: var(--sp-12) 0; border-bottom: 1px solid var(--line-soft); }
+.size-line:last-child { border-bottom: 0; }
+.size-line .meta { text-align: right; font-variant-numeric: tabular-nums; }
+.size-line .type { white-space: nowrap; overflow: hidden; }
+
+/* ---- in use ---- */
+.in-use { max-width: 720px; margin: 0 auto; padding: 56px var(--sp-24) 0; }
+.in-use .type + .type { margin-top: 24px; }
+.in-use pre.type { background: var(--panel); border: 1px solid var(--line-soft);
+  padding: 16px 18px; overflow-x: auto; white-space: pre; }
+.in-use .hint { margin-top: 32px; }
+
+/* ---- glyphs ---- */
+.glyphs { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: var(--sp-24); padding: var(--sp-18) var(--sp-24) 0; }
+.glyph-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--sp-10); align-items: center; }
+.glyph-tools .text { width: 240px; }
+.glyph-tools .seg { flex-wrap: wrap; }
+.glyph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); align-content: start;
+  border-top: 1px solid var(--line-soft); border-left: 1px solid var(--line-soft); }
+.glyph-grid button { height: 56px; padding: 0; background: none; color: var(--ink); cursor: pointer;
+  border: 0; border-right: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft);
+  font-family: "Geist Pixel"; font-size: 26px; line-height: 1; }
+.glyph-grid button:hover { background: var(--panel); }
+.glyph-grid button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.glyph-grid button:focus-visible { outline-offset: -4px; }
+.glyph-none { grid-column: 1; }
+.glyph-one { position: sticky; top: var(--sp-18); align-self: start; }
+.glyph-big { font-family: "Geist Pixel"; font-size: 150px; line-height: 1.25; text-align: center;
+  background: var(--panel); border: 1px solid var(--line-soft); }
+.glyph-name { margin: var(--sp-12) 0 var(--sp-8); font-size: var(--fs-lg); }
+.glyph-name { text-transform: capitalize; }
+.glyph-codes { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-4) var(--sp-14);
+  margin: 0 0 var(--sp-12); font-size: var(--fs-sm); color: var(--ink-2); }
+.glyph-codes dd { margin: 0; }
+
+@media (max-width: 640px) {
+  .sizes, .glyphs { padding-left: var(--sp-14); padding-right: var(--sp-14); }
+  .size-line { grid-template-columns: 34px minmax(0, 1fr); gap: var(--sp-10); }
+  .glyphs { grid-template-columns: minmax(0, 1fr); gap: var(--sp-14); }
+  .glyph-tools .text { width: 100%; font-size: 16px; }
+  /* What is picked stays in view above the grid it was picked from. */
+  .glyph-one { grid-row: 2; top: 0; z-index: 1; background: var(--page); padding: var(--sp-8) 0;
+    display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--sp-14); align-items: start; }
+  .glyph-big { grid-row: 1 / span 3; font-size: 72px; }
+  .glyph-name { margin: 0 0 var(--sp-4); }
+  .glyph-codes { margin-bottom: var(--sp-8); }
+}
+
+/* A short window: keep the picked glyph's codes and button in view. */
+@media (max-height: 800px) and (min-width: 641px) {
+  .glyph-big { font-size: 88px; }
+}

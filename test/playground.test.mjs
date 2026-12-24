@@ -10,7 +10,7 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(() => browser.close());
 
-const BOX = 'examples/box-shadow.html';
+const BOX = 'examples/box-shadow/index.html';
 
 /** The example's page with another definition mounted in it. */
 async function made(def, opts) {

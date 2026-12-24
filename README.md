@@ -4,18 +4,19 @@ A front end for trying out web libraries. Someone opens a library's page, adjust
 
 Playground supplies the structure: settings, previews, presets, undo, saving, share links, the code drawer and the phone layout. Each library has its own page, which says what goes in them. It is plain JavaScript and CSS with no build step and no dependencies.
 
-## Pages
+## Examples
 
-| Page | Shows |
+| Example | What it shows about Playground |
 | --- | --- |
-| [`examples/box-shadow.html`](examples/box-shadow.html) | The smallest useful page. Start by copying this one. |
-| [`pages/dither-shadow`](pages/dither-shadow) | The Studio for [Dither Shadow](https://github.com/koee-works/dither-shadow). |
+| [Dither Shadow](examples/dither-shadow) | A full design tool for a [CSS shadow library](https://github.com/koee-works/dither-shadow) |
+| [Geist Pixel](examples/geist-pixel) | A font showcase: scrolling previews, presets and a glyph browser |
+| [Box Shadow](examples/box-shadow) | The smallest useful page, to copy when adding your own |
 
-The box-shadow page opens straight from disk. The Studio needs `npm install` first, because it loads the library from `node_modules`.
+[How to run them, and what to look at in each](examples/README.md).
 
 ## Add a library
 
-Make a folder in `pages/`, load the three scripts and the stylesheet, and describe the page:
+Make a folder in `examples/`, load the three scripts and the stylesheet, and describe the page:
 
 ```html
 <link rel="stylesheet" href="../../src/playground.css">
@@ -43,7 +44,7 @@ Playground.page({
 
 Only `about.name`, one preview and `code` are required. A part you leave out is not drawn.
 
-- **Settings** can be sliders, numbers, choices, switches, colors or text. Mark one `previewOnly` when it changes what is shown but not the code.
+- **Settings** can be sliders, numbers, choices, switches, colors or text. Mark one `previewOnly` when it changes what is shown but not the code. Panels that share a `category` are grouped under one heading.
 - **Previews** are laid out as `center`, `board` (several things at their own sizes) or `page` (full width, scrolls).
 - **Presets** give each named set of values its own tab.
 - **Code** can return several snippets, such as CSS and HTML.
@@ -61,7 +62,7 @@ The default look uses system fonts. `style: 'pixel'` with [`src/styles/pixel.css
 ## Bundle a page
 
 ```sh
-npm run bundle -- pages/dither-shadow
+npm run bundle -- examples/dither-shadow
 ```
 
 This writes `out/dither-shadow/`, one HTML file with its fonts beside it, ready to host anywhere.

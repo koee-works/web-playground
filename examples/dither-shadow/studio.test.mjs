@@ -2,12 +2,12 @@
    do to the code is still its own. */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, open, settle } from './util.mjs';
+import { chromium, open, settle } from '../../test/util.mjs';
 
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(() => browser.close());
-const PAGE = 'pages/dither-shadow/index.html';
+const PAGE = 'examples/dither-shadow/index.html';
 const out = p => p.locator('#out').textContent();
 async function studio(mode, opts) {
   const p = await open(browser, PAGE, opts);
