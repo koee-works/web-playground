@@ -288,3 +288,62 @@ test('number fields step with their arrows, up to the limit', async () => {
   await p.mouse.down(); await p.waitForTimeout(1600); await p.mouse.up();
   assert.equal(await num.inputValue(), '0', 'holding repeats and stops at the limit');
 });
+
+test('tabs can be reordered by dragging, with the keyboard and from the menu', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }],
+    presets: { noun: 'style', items: ['One', 'Two', 'Three', 'Four'].map(name => ({ name })) } }`);
+  const names = async () => (await p.locator('.tab').allTextContents()).join(' ');
+  const on = () => p.locator('.tab[aria-selected="true"]').textContent();
+  const mid = async name => {
+    const b = await p.locator(`.tab:text-is("${name}")`).boundingBox();
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  };
+  const drag = async (from, to, before) => {
+    const [x, y] = await mid(from), [tx] = await mid(to);
+    await p.mouse.move(x, y); await p.mouse.down();
+    await p.mouse.move((x + tx) / 2, y); await p.mouse.move(tx + (tx > x ? 12 : -12), y + 4);
+    if (before) await before();
+    await p.mouse.up(); await settle(p);
+  };
+  await drag('One', 'Three');
+  assert.equal(await names(), 'Two Three One Four');
+  assert.equal(await on(), 'One', 'the style being edited stays in front');
+  await drag('Four', 'Two');
+  assert.equal(await names(), 'Four Two Three One');
+  assert.equal(await on(), 'One', 'a drag is not a click');
+  await drag('Four', 'One', () => p.keyboard.press('Escape'));
+  assert.equal(await names(), 'Four Two Three One', 'Escape puts it back');
+  await p.click('.tab:text-is("Two")'); await settle(p);
+  assert.equal(await on(), 'Two', 'a click still selects');
+  await p.keyboard.press('Shift+ArrowRight'); await settle(p);
+  await p.keyboard.press('Shift+ArrowRight'); await settle(p);
+  assert.equal(await names(), 'Four Three One Two', 'the focus moves along');
+  const menu = async (m, label) => {
+    await p.click(`#menus .menu > button:text-is("${m}")`);
+    await p.click(`.menu[data-open] [role=menuitem]:has-text("${label}")`);
+    await settle(p);
+  };
+  await menu('File', 'Move style left');
+  assert.equal(await names(), 'Four Three Two One');
+  await menu('Edit', 'Undo');
+  assert.equal(await names(), 'Four Three One Two');
+  assert.deepEqual(p.errors, []);
+});
+
+test('a held finger reorders tabs; a quick swipe does not', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }],
+    presets: { noun: 'style', items: ['One', 'Two', 'Three'].map(name => ({ name })) } }`, { hasTouch: true });
+  const names = async () => (await p.locator('.tab').allTextContents()).join(' ');
+  const cdp = await p.context().newCDPSession(p);
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const a = await p.locator('.tab').nth(0).boundingBox(), c = await p.locator('.tab').nth(2).boundingBox();
+  const y = a.y + a.height / 2, x = a.x + 20, to = c.x + c.width;
+  for (const [hold, want] of [[0, 'One Two Three'], [450, 'Two Three One']]) {
+    await touch('touchStart', x, y);
+    await p.waitForTimeout(hold);
+    for (let i = 1; i <= 6; i++) await touch('touchMove', x + (to - x) * i / 6, y);
+    await touch('touchEnd');
+    await settle(p);
+    assert.equal(await names(), want);
+  }
+});

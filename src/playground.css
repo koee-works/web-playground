@@ -622,6 +622,13 @@ input:focus-visible,
    tab's right end. */
 .tab-box { position: relative; display: flex; flex: 0 0 auto; }
 .tab-box .tab:not(:only-child) { padding-right: 27px; }
+.tab-box .tab { touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tabs[data-sorting] { cursor: grabbing; position: relative; }
+.tabs[data-sorting] * { cursor: grabbing; }
+.tabs[data-sorting] .tab-box { transition: transform .12s; }
+.tabs[data-sorting] .tab-box[data-lifted] { transition: none; z-index: 1; }
+.tab-box[data-lifted] .tab { background: var(--surface); border-color: var(--accent); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .tabs[data-sorting] .tab-box { transition: none; } }
 .tab-close {
   position: absolute; top: 3px; bottom: 3px; right: 3px; width: 20px;
   display: grid; place-items: center; padding: 0; border: 0;

@@ -26,7 +26,7 @@
                             called now and on each change; return nothing to have el
                             emptied and render called again.
      presets    { noun, items: [{ name, values }] } a tab for each, which
-                the person can rename, duplicate, delete, save and load
+                the person can rename, reorder, duplicate, delete, save and load
      code       function (values, ctx) → [{ name, text, filename, type }]
      panels     extra dock panels: [{ id, name, note, icon, render(el, ctx) }].
                 render may return an update function, as a preview's does.
@@ -58,6 +58,96 @@
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
+  }
+
+  /* Lets the .tab-box children of `row` be dragged into another order.
+     moved(from, to) is called once, on dropping. A mouse picks a tab up by
+     moving; a finger holds it first, because moving scrolls the row. The
+     others make room as it passes. The order itself only changes on the drop,
+     so Escape can put everything back. */
+  function sortable(row, moved) {
+    var d = null;               // the drag under way
+    function at() { return d.x - row.getBoundingClientRect().left + row.scrollLeft; }
+
+    function lift() {
+      d.lifted = true;
+      d.grab = at();
+      d.spots = d.boxes.map(function (b) { return { left: b.offsetLeft, width: b.offsetWidth }; });
+      d.gap = d.spots[1].left - d.spots[0].left - d.spots[0].width;
+      d.box.setAttribute('data-lifted', '');
+      row.setAttribute('data-sorting', '');
+      d.timer = requestAnimationFrame(edge);
+    }
+    function place() {
+      var me = d.spots[d.from], last = d.spots[d.spots.length - 1];
+      var by = Math.max(d.spots[0].left - me.left,
+        Math.min(last.left + last.width - me.left - me.width, at() - d.grab));
+      var left = me.left + by, right = left + me.width;
+      // A neighbor gives way once the tab covers its middle.
+      d.to = d.from;
+      d.spots.forEach(function (s, i) {
+        var mid = s.left + s.width / 2;
+        if (i < d.from && left < mid) d.to = Math.min(d.to, i);
+        if (i > d.from && right > mid) d.to = i;
+      });
+      d.boxes.forEach(function (b, i) {
+        var shift = i === d.from ? by
+          : i > d.from && i <= d.to ? -(me.width + d.gap)
+          : i < d.from && i >= d.to ? me.width + d.gap : 0;
+        b.style.transform = shift ? 'translateX(' + shift + 'px)' : '';
+      });
+    }
+    // Held near either end, a long row scrolls along.
+    function edge() {
+      var r = row.getBoundingClientRect();
+      var by = d.x < r.left + 28 ? -6 : d.x > r.right - 28 ? 6 : 0;
+      if (by) { row.scrollLeft += by; place(); }
+      d.timer = requestAnimationFrame(edge);
+    }
+    function end(drop) {
+      if (!d) return;
+      var was = d;
+      d = null;
+      clearTimeout(was.hold);
+      cancelAnimationFrame(was.timer);
+      if (!was.lifted) return;
+      was.boxes.forEach(function (b) { b.style.transform = ''; });
+      was.box.removeAttribute('data-lifted');
+      row.removeAttribute('data-sorting');
+      // Letting go of a drag is not a click on the tab.
+      var stop = function (e) { e.stopPropagation(); e.preventDefault(); };
+      window.addEventListener('click', stop, true);
+      setTimeout(function () { window.removeEventListener('click', stop, true); }, 0);
+      if (drop && was.to !== was.from) moved(was.from, was.to);
+    }
+
+    row.addEventListener('pointerdown', function (e) {
+      var box = e.target.closest('.tab-box');
+      if (d || e.button || !box || e.target.closest('.tab-close')) return;
+      var boxes = Array.prototype.slice.call(row.querySelectorAll('.tab-box'));
+      if (boxes.length < 2) return;
+      d = { id: e.pointerId, x: e.clientX, startX: e.clientX, box: box, boxes: boxes,
+            from: boxes.indexOf(box), to: boxes.indexOf(box), touch: e.pointerType === 'touch' };
+      if (d.touch) d.hold = setTimeout(lift, 350);
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!d || e.pointerId !== d.id) return;
+      d.x = e.clientX;
+      if (!d.lifted) {
+        if (Math.abs(d.x - d.startX) < 5) return;
+        if (d.touch) { end(false); return; }
+        d.x = d.startX; lift(); d.x = e.clientX;
+      }
+      place();
+    });
+    window.addEventListener('pointerup', function (e) { if (d && e.pointerId === d.id) end(true); });
+    window.addEventListener('pointercancel', function (e) { if (d && e.pointerId === d.id) end(false); });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && d && d.lifted) { e.stopPropagation(); end(false); }
+    }, true);
+    // Once a finger has picked a tab up, moving it must not scroll the row.
+    row.addEventListener('touchmove', function (e) { if (d && d.lifted) e.preventDefault(); }, { passive: false });
+    row.addEventListener('contextmenu', function (e) { if (d && d.touch) e.preventDefault(); });
   }
 
   function page(def) {
@@ -189,6 +279,16 @@
       lastKey = '';
       redraw();
       api.toast('Deleted ' + gone + '. Undo is in the Edit menu.');
+    }
+    var focusOn = null;           // a preset whose tab takes the focus
+    function moveItem(from, to) {
+      if (to < 0 || to >= state.items.length || to === from) return;
+      remember();
+      var front = current();
+      state.items.splice(to, 0, state.items.splice(from, 1)[0]);
+      state.active = state.items.indexOf(front);
+      lastKey = '';
+      redraw();
     }
     function saveFile() {
       api.offerFile({
@@ -401,6 +501,7 @@
         var box = api.root.querySelector('[data-custom="' + p.id + '"]');
         custom.push({ def: p, el: box, update: null, built: false });
       });
+      if (def.presets) sortable(api.byId('tabs'), moveItem);
       if (def.start) def.start(ctx());
       show(view);
     }
@@ -483,6 +584,7 @@
       if (document.activeElement !== name) name.value = current().name;
       var tabs = api.byId('tabs');
       var hadFocus = tabs.contains(document.activeElement);
+      var scrolled = tabs.scrollLeft;
       tabs.textContent = '';
       state.items.forEach(function (x, i) {
         var b = make('button', 'tab', x.name);
@@ -490,6 +592,14 @@
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', i === state.active ? 'true' : 'false');
         b.addEventListener('click', function () { state.active = i; lastKey = ''; redraw(); });
+        b.title = state.items.length > 1 ? 'Drag to reorder, or press Shift with the left or right arrow' : '';
+        b.addEventListener('keydown', function (e) {
+          var by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+          if (!by || !e.shiftKey) return;
+          e.preventDefault();
+          focusOn = x;
+          moveItem(i, i + by);
+        });
         var box = tabs.appendChild(make('span', 'tab-box'));
         box.setAttribute('role', 'presentation');
         box.appendChild(b);
@@ -504,7 +614,7 @@
           close.addEventListener('click', function () { removeItem(i); });
           box.appendChild(close);
         }
-        if (hadFocus && i === state.active) b.focus();
+        if (hadFocus && x === (focusOn || current())) b.focus();
       });
       var add = make('button', 'tab-add', '+');
       add.type = 'button';
@@ -512,6 +622,8 @@
       add.setAttribute('aria-label', 'New ' + noun);
       add.addEventListener('click', duplicate);
       tabs.appendChild(add);
+      tabs.scrollLeft = scrolled;
+      focusOn = null;
     }
 
     function drawCode(c) {
@@ -554,6 +666,10 @@
         file.push(
           { label: 'Duplicate ' + noun, run: duplicate },
           { label: 'Delete ' + noun, run: function () { removeItem(state.active); }, off: function () { return state.items.length < 2; } },
+          { label: 'Move ' + noun + ' left', run: function () { moveItem(state.active, state.active - 1); },
+            off: function () { return state.active === 0; } },
+          { label: 'Move ' + noun + ' right', run: function () { moveItem(state.active, state.active + 1); },
+            off: function () { return state.active === state.items.length - 1; } },
           null);
       }
       file.push(
