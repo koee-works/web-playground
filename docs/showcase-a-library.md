@@ -188,7 +188,27 @@ Rules that keep a page honest and working:
 - **Prefix your own class names,** so they don't meet Playground's, such as `.btn`, `.text`, `.tab` and `.preview`.
 - **Write labels in Title Case,** and hints and summaries as sentences.
 
-If the page needs settings in several panels, use `groups`, each with an icon. If it needs an editor with its own states or workflow, look at `examples/dither-shadow`, which uses `Playground.mount()`. Try `Playground.page()` first, since most libraries fit it.
+If the page needs settings in several panels, use `groups`, each with an icon.
+
+### Icons
+
+**Use [Iconoir](https://iconoir.com) for every icon, unless the person or the library specifies another set.** Don't draw your own. Dither Shadow is an exception with its own icons, so don't copy them from there.
+
+The `iconoir` package on npm has each icon as `icons/regular/<name>.svg`. Install it in `$LIB`, copy what is inside the `<svg>` tag, and wrap it in a `<g>`:
+
+```js
+icons: {
+  size: '<g fill="none" stroke-width="1.5"><path d="…" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></g>'
+},
+iconGrid: { size: 24 },
+groups: [{ id: 'size', name: 'Size', icon: 'size' }],
+```
+
+The `<g>` replaces attributes that were on the `<svg>` tag. Without it the icons are filled in. `iconGrid` is needed because Iconoir is drawn on 24 units and Playground assumes 32. Iconoir's license is MIT, so add a row for the page to `THIRD-PARTY-NOTICES.md`, or for another set, follow its license.
+
+### Pages that don't fit
+
+If the page needs an editor with its own states or workflow, look at `examples/dither-shadow`, which uses `Playground.mount()`. Try `Playground.page()` first, since most libraries fit it.
 
 ## 5. Check it
 
