@@ -638,8 +638,8 @@
           close.type = 'button';
           close.title = 'Delete ' + x.name;
           close.setAttribute('aria-label', 'Delete ' + x.name);
-          close.innerHTML = '<svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true">' +
-            '<path d="M1 1l6 6M7 1L1 7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+          close.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +  // Iconoir's xmark
+            '<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
           close.addEventListener('click', function () { removeItem(i); });
           box.appendChild(close);
         }

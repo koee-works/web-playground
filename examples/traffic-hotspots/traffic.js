@@ -58,8 +58,9 @@
 
   /* ---------------- the map ---------------- */
 
-  var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg>';
-  var PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>';
+  // Icons are Iconoir's (iconoir.com, MIT).
+  var PLAY = '<svg viewBox="0 0 24 24" fill="none"><path d="M6.90588 4.53682C6.50592 4.2998 6 4.58808 6 5.05299V18.947C6 19.4119 6.50592 19.7002 6.90588 19.4632L18.629 12.5162C19.0211 12.2838 19.0211 11.7162 18.629 11.4838L6.90588 4.53682Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24" fill="none"><path d="M6 18.4V5.6C6 5.26863 6.26863 5 6.6 5H9.4C9.73137 5 10 5.26863 10 5.6V18.4C10 18.7314 9.73137 19 9.4 19H6.6C6.26863 19 6 18.7314 6 18.4Z" fill="currentColor" stroke="currentColor" stroke-width="1.5"/><path d="M14 18.4V5.6C14 5.26863 14.2686 5 14.6 5H17.4C17.7314 5 18 5.26863 18 5.6V18.4C18 18.7314 17.7314 19 17.4 19H14.6C14.2686 19 14 18.7314 14 18.4Z" fill="currentColor" stroke="currentColor" stroke-width="1.5"/></svg>';
   var map = null;
 
   function mapView(el, first) {
@@ -322,8 +323,7 @@
       if (!c.first) { th.textContent = c.label; return th; }
       var b = th.appendChild(make('button', '', c.label));
       b.type = 'button';
-      b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 8 6" width="8" height="6" aria-hidden="true">' +
-        '<path d="M0 6l4-6 4 6z" fill="currentColor"/></svg>');
+      b.insertAdjacentHTML('beforeend', '<svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.5" fill="none"><path d="M12 21L12 3M12 3L20.5 11.5M12 3L3.5 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>');
       b.addEventListener('click', function () {
         way = by !== c ? c.first : way === 'ascending' ? 'descending' : 'ascending';
         by = c;
@@ -431,10 +431,10 @@
     },
     facts: [DATA.segments.length + ' street sections', DATA.calls.items.length.toLocaleString('en-US') + ' calls', PERIOD],
     icons: {
-      play: '<path fill="currentColor" d="M8 4h4v3h4v3h4v3h4v6h-4v3h-4v3h-4v3H8z"/>',
-      delay: '<path fill="currentColor" d="M4 18h6v10H4zM13 11h6v17h-6zM22 4h6v24h-6z"/>',
-      call: '<path fill="currentColor" d="M4 5h24v17H16l-6 6v-6H4zM9 10v3h14v-3zM9 15v3h9v-3z"/>',
-      map: '<path fill="currentColor" d="M4 7l8-3v21l-8 3zM14 4l5 3v21l-5-3zM21 7l7-3v21l-7 3z"/>'
+      play: '<svg stroke-width="1.5" viewBox="0 0 24 24" fill="none"><path d="M6.90588 4.53682C6.50592 4.2998 6 4.58808 6 5.05299V18.947C6 19.4119 6.50592 19.7002 6.90588 19.4632L18.629 12.5162C19.0211 12.2838 19.0211 11.7162 18.629 11.4838L6.90588 4.53682Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      delay: '<svg stroke-width="1.5" viewBox="0 0 24 24" fill="none"><path d="M12 4L12 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 8L6.5 10.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 10.5L20 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 17H6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 17L13 11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 17H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 20.001H4C2.74418 18.3295 2 16.2516 2 14C2 8.47715 6.47715 4 12 4C17.5228 4 22 8.47715 22 14C22 16.2516 21.2558 18.3295 20 20.001L15.5 20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 23C13.6569 23 15 21.6569 15 20C15 18.3431 13.6569 17 12 17C10.3431 17 9 18.3431 9 20C9 21.6569 10.3431 23 12 23Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      call: '<svg stroke-width="1.5" viewBox="0 0 24 24" fill="none"><path d="M18.1182 14.702L14 15.5C11.2183 14.1038 9.5 12.5 8.5 10L9.26995 5.8699L7.81452 2L4.0636 2C2.93605 2 2.04814 2.93178 2.21654 4.04668C2.63695 6.83 3.87653 11.8765 7.5 15.5C11.3052 19.3052 16.7857 20.9564 19.802 21.6127C20.9668 21.8662 22 20.9575 22 19.7655L22 16.1812L18.1182 14.702Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      map: '<svg stroke-width="1.5" viewBox="0 0 24 24" fill="none"><path d="M9 19L3.78974 20.7368C3.40122 20.8663 3 20.5771 3 20.1675L3 5.43246C3 5.1742 3.16526 4.94491 3.41026 4.86325L9 3M9 19L15 21M9 19L9 3M15 21L20.5897 19.1368C20.8347 19.0551 21 18.8258 21 18.5675L21 3.83246C21 3.42292 20.5988 3.13374 20.2103 3.26325L15 5M15 21L15 5M15 5L9 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     },
     groups: [
       { id: 'play', name: 'Animation', icon: 'play', category: 'Time' },

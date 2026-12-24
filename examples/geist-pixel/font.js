@@ -245,9 +245,10 @@
       license: 'Made by Vercel with basement.studio. SIL Open Font License 1.1.'
     },
     facts: [GLYPHS.length + ' glyphs', '1 axis', '38 kB WOFF2', 'OFL 1.1'],
+    // From Iconoir (iconoir.com, MIT).
     icons: {
-      shape: '<path fill="currentColor" d="M4 4h10v10H4zM18 18h10v10H18zM21 4h4v3h3v4h-3v3h-4v-3h-3V7h3zM8 18h2v4h2v3h2v3H4v-3h2v-3h2z"/>',
-      text: '<path fill="currentColor" d="M5 5h22v6h-3V8h-6v16h4v3H10v-3h4V8H8v3H5z"/>'
+      shape: '<svg stroke-width="1.5" viewBox="0 0 24 24" fill="none"><path d="M14 20.4V14.6C14 14.2686 14.2686 14 14.6 14H20.4C20.7314 14 21 14.2686 21 14.6V20.4C21 20.7314 20.7314 21 20.4 21H14.6C14.2686 21 14 20.7314 14 20.4Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 20.4V14.6C3 14.2686 3.26863 14 3.6 14H9.4C9.73137 14 10 14.2686 10 14.6V20.4C10 20.7314 9.73137 21 9.4 21H3.6C3.26863 21 3 20.7314 3 20.4Z" stroke="currentColor" stroke-width="1.5"/><path d="M14 9.4V3.6C14 3.26863 14.2686 3 14.6 3H20.4C20.7314 3 21 3.26863 21 3.6V9.4C21 9.73137 20.7314 10 20.4 10H14.6C14.2686 10 14 9.73137 14 9.4Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 9.4V3.6C3 3.26863 3.26863 3 3.6 3H9.4C9.73137 3 10 3.26863 10 3.6V9.4C10 9.73137 9.73137 10 9.4 10H3.6C3.26863 10 3 9.73137 3 9.4Z" stroke="currentColor" stroke-width="1.5"/></svg>',
+      text: '<svg stroke-width="1.5" viewBox="0 0 24 24" fill="none"><path d="M19 7V5L5 5V7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 5L12 19M12 19H10M12 19H14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     },
     groups: [
       { id: 'shape', name: 'Shape', icon: 'shape' },

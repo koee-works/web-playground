@@ -355,6 +355,16 @@ test('a held finger reorders tabs; a quick swipe does not', async () => {
   }
 });
 
+test('an icon can be a whole SVG file, and keeps how it says to be drawn', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }],
+    icons: { line: '<svg width="24" height="24" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\\n<path d="M9 6L15 12" stroke="currentColor"/>\\n</svg>' },
+    groups: [{ id: 'g', name: 'G', icon: 'line' }], settings: [{ id: 'a', type: 'slider', label: 'a', min: 0, max: 9, default: 1 }] }`);
+  const icon = p.locator('#dockrail [aria-label="G"] svg');
+  assert.deepEqual(await icon.evaluate(e => [e.getAttribute('viewBox'), e.getAttribute('fill'), e.getAttribute('stroke-width'),
+    e.clientWidth, e.children.length, e.querySelectorAll('svg').length]), ['0 0 24 24', 'none', '1.5', 16, 1, 0]);
+  assert.deepEqual(p.errors, []);
+});
+
 test('every icon takes its color from the theme', async () => {
   // One icon says nothing about color, as a library's might.
   const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }],

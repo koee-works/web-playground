@@ -16,8 +16,9 @@
                  tool picks the style that suits what it renders.
      storage     { pairing, shell, drawer } localStorage keys, so two tools
                  on one origin keep separate arrangements
-     icons       { name: '<path …>' } SVG bodies; iconGrid { name: 24 } for
-                 any not drawn on 32 units
+     icons       { name: '<svg …>' } whole SVG files, such as Iconoir's, or
+                 '<path …>' bodies drawn on 32 units, with iconGrid
+                 { name: 24 } for any on another grid
      intro       { html } a screen shown instead of the shell until the
                  tool calls api.showShell()
      menus       function (api) → [{ name, items: [item | null] }], asked
@@ -135,22 +136,32 @@
 
     /* ---------------- icons ---------------- */
 
-    // Icons Playground falls back on when a tool gives none for a part.
+    // Iconoir (iconoir.com, MIT) is the icon set wherever a tool gives none of
+    // its own. Its lines are drawn on 24 units.
+    var LINE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+               'stroke-linecap="round" stroke-linejoin="round">';
     var ICONS = {
-      'pg-output': '<path d="M11 7H7v18h4v-3H10V10h1zM21 7h4v18h-4v-3h1V10h-1zM14 14h4v4h-4z"/>',
-      'pg-settings': '<path fill="currentColor" d="M4 8h12v2H4zM22 8h6v2h-6zM17 5h4v8h-4zM4 22h5v2H4zM15 22h13v2H15zM10 19h4v8h-4z"/>',
-      'pg-fold': '<path fill="currentColor" d="M10 5h4v4h-4zM14 9h4v4h-4zM18 13h4v6h-4zM14 19h4v4h-4zM10 23h4v4h-4z"/>',
-      'pg-about': '<path fill="currentColor" d="M14 6h4v4h-4zM11 14h7v9h3v3H11v-3h3v-6h-3z"/>'
+      // code-brackets, settings, nav-arrow-right, info-circle
+      'pg-output': LINE + '<path d="M9.00001 21L8.00001 21C6.89544 21 6.00001 20.1057 6.00001 19.0011C6.00001 17.4501 6.00001 15.3443 6 14C6 13 4.5 12 4.5 12C4.5 12 6.00001 11 6.00001 10C6.00001 8.827 6.00001 6.62207 6.00001 4.99914C6.00001 3.89457 6.89544 3 8.00001 3L9.00001 3" /><path d="M15 21L16 21C17.1046 21 18 20.1057 18 19.0011C18 17.4501 18 15.3443 18 14C18 13 19.5 12 19.5 12C19.5 12 18 11 18 10C18 8.827 18 6.62207 18 4.99914C18 3.89457 17.1046 3 16 3L15 3" /></svg>',
+      'pg-settings': LINE + '<path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"/><path d="M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z"/></svg>',
+      'pg-fold': LINE + '<path d="M9 6L15 12L9 18"/></svg>',
+      'pg-about': LINE + '<path d="M12 11.5V16.5"/><path d="M12 7.51L12.01 7.49889"/><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/></svg>'
     },
         GRID = {};
     Object.keys(tool.icons || {}).forEach(function (k) { ICONS[k] = tool.icons[k]; });
     Object.keys(tool.iconGrid || {}).forEach(function (k) { GRID[k] = tool.iconGrid[k]; });
 
     function icon(name, px) {
-      var g = GRID[name] || 32;
-      return '<svg class="ico" viewBox="0 0 ' + g + ' ' + g + '" width="' + px +
-             '" height="' + px + '" fill="currentColor" aria-hidden="true" focusable="false">' +
-             (ICONS[name] || '') + '</svg>';
+      var g = GRID[name] || 32, art = ICONS[name] || '';
+      var drawn = 'viewBox="0 0 ' + g + ' ' + g + '" fill="currentColor"';
+      // A whole <svg> keeps how it says to be drawn, at the size asked for.
+      var file = /<svg\b([^>]*)>([\s\S]*)<\/svg>/.exec(art);
+      if (file) {
+        drawn = file[1].replace(/\s(width|height|class|xmlns)="[^"]*"/g, '');
+        art = file[2];
+      }
+      return '<svg class="ico" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false" ' +
+             drawn + '>' + art + '</svg>';
     }
 
     /* ---------------- the document ---------------- */
