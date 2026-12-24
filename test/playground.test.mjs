@@ -403,3 +403,17 @@ test('the status bar gives the preview\'s hint and the library\'s facts, not "Re
   await p.click('#pg-views button >> nth=1'); await settle(p);
   assert.equal(await bar(), 'B 2 kB · MIT');
 });
+
+const PANELS = `groups: [
+    { id: 'size', name: 'Size', category: 'Layout' }, { id: 'fill', name: 'Fill', category: 'Color' },
+    { id: 'space', name: 'Space', category: 'Layout' }, { id: 'line', name: 'Line', category: 'Color' }],`;
+
+test('categories keep their panels and their icons together, in one order', async () => {
+  const p = await made(`{ ${ABOUT}, ${PANELS} previews: [{ name: 'A', render() {} }] }`);
+  const read = s => p.locator(s).evaluateAll(l => l.map(e => e.matches('.pg') ? e.querySelector('.pg-toggle').textContent
+    : e.matches('.dockrail-sep') ? '|' : e.getAttribute('aria-label') || '# ' + e.textContent));
+  assert.deepEqual(await read('#dockbody > *'), ['# Layout', 'Size', 'Space', '# Color', 'Fill', 'Line', 'About']);
+  assert.deepEqual(await read('#dockrail > *'), ['Size', 'Space', '|', 'Fill', 'Line', '|', 'About']);
+  const q = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }] }`);
+  assert.equal(await q.locator('.pg-cat, .dockrail-sep').count(), 0, 'nothing extra without them');
+});

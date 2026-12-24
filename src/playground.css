@@ -485,6 +485,16 @@ input:focus-visible,
   }
 }
 .dockbody { overflow-y: auto; min-height: 0; }
+.dockrail-sep { height: 5px; display: grid; align-items: center; }
+.dockrail-sep::before { content: ""; height: 1px; margin: 0 var(--sp-4); background: var(--line); }
+/* A category's heading stays in view while its panels scroll. */
+.pg-cat {
+  position: sticky; top: 0; z-index: 2; margin: 0;
+  padding: var(--sp-7) var(--sp-11); background: var(--sunken); color: var(--ink-2);
+  border-bottom: 1px solid var(--line-soft);
+  font: var(--strong-weight) var(--fs-xs)/1.2 var(--body);
+  letter-spacing: var(--caps-tracking); text-transform: var(--caps-case);
+}
 .pg { border-bottom: 1px solid var(--line-soft); }
 .pg-head {
   display: flex; align-items: baseline; gap: var(--sp-8);
@@ -598,6 +608,7 @@ input:focus-visible,
   .playground[data-sheet="drawer"] .dock { display: none; }
   .dock { grid-template-columns: minmax(0, 1fr); grid-column: auto; }
   .dockrail, .dock-bar, .dock-grip, .drawer-grip, .pg-grip { display: none; }
+  .pg-cat { display: none; }
   .pg { display: none; border-bottom: 0; }
   .pg[data-sheet-on] { display: block; }
   .pg[data-sheet-on] .pg-body { display: block; height: auto; overflow: visible; }

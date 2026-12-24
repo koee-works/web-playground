@@ -35,6 +35,9 @@
      drawer      { title, head, body, open, icon, short } the output drawer
      panels      [{ id, icon, name, short, note, noteId, html }] dock groups;
                  `short` labels the panel's tab on a phone
+                 a panel may also name a `category`. Panels that share one
+                 are kept together under its heading, and their icons
+                 stand together too, in the same order
      panelIcons  where the icons that fold the panels sit: 'side', a strip
                  down the dock (default), or 'notch', only as tall as they
                  are and laid over the top of the resize handle
@@ -96,6 +99,17 @@
     } catch (e) { return null; }
   }
 
+  /* The same panels with each category's together, where its first one was. */
+  function byCategory(panels) {
+    var order = [];
+    panels.forEach(function (p) {
+      if (order.indexOf(p.category || '') === -1) order.push(p.category || '');
+    });
+    return order.reduce(function (all, c) {
+      return all.concat(panels.filter(function (p) { return (p.category || '') === c; }));
+    }, []);
+  }
+
   function mount(tool) {
     var id = tool.id || 'playground';
     var keys = tool.storage || {};
@@ -107,7 +121,7 @@
     var canvasOpts = tool.canvas || {};
     var drawerOpts = tool.drawer || null;
     var notched = tool.panelIcons === 'notch';
-    var panels = tool.panels || [];
+    var panels = byCategory(tool.panels || []);
     var pairings = (tool.pairings || PAIRINGS).map(function (p) {
       return typeof p === 'string'
         ? PAIRINGS.filter(function (b) { return b.id === p; })[0] : p;
@@ -194,8 +208,13 @@
         '</div>';
     }
 
-    var groups = panels.map(function (p) {
-      return '<section class="pg" id="' + p.id + '" data-open="true">' +
+    function startsCategory(i) {
+      return (panels[i].category || '') !== (i ? panels[i - 1].category || '' : '');
+    }
+    var groups = panels.map(function (p, i) {
+      return (startsCategory(i) && p.category
+        ? '<h2 class="pg-cat">' + esc(p.category) + '</h2>' : '') +
+        '<section class="pg" id="' + p.id + '" data-open="true">' +
         '<div class="pg-head">' +
           '<button class="pg-toggle" aria-expanded="true">' +
             '<span class="caret"></span>' + esc(p.name) +
@@ -476,11 +495,17 @@
       });
     }
 
-    panels.forEach(function (p) {
+    var breaks = 0;
+    panels.forEach(function (p, i) {
+      if (i && startsCategory(i)) {
+        breaks++;
+        var gap = byId('dockrail').appendChild(document.createElement('span'));
+        gap.className = 'dockrail-sep';
+      }
       var b = document.createElement('button');
       b.type = 'button';
       b.innerHTML = p.icon ? icon(p.icon, 16) : esc(p.name.charAt(0));
-      b.title = p.name + ' — show or hide';
+      b.title = (p.category ? p.category + ': ' : '') + p.name + ' — show or hide';
       b.setAttribute('aria-label', p.name);
       b.setAttribute('data-pg', p.id);
       b.addEventListener('click', function () { togglePanel(p.id); });
@@ -495,7 +520,8 @@
     syncDockRail();
     // The drawer is kept clear of the notch, which grows with the icons.
     if (notched) {
-      root.style.setProperty('--dock-notch-h', 'calc(' + panels.length + ' * (24px + var(--sp-4)) + 2 * var(--sp-5))');
+      root.style.setProperty('--dock-notch-h', 'calc(' + panels.length + ' * (24px + var(--sp-4)) + ' +
+        breaks + ' * (5px + var(--sp-4)) + 2 * var(--sp-5))');
     }
 
     /* Sizes the person has set by dragging. Kept apart from the tool's own

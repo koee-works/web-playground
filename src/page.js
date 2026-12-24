@@ -11,7 +11,9 @@
      about      { name, summary, install, note, license,
                   links: [{ label, url }] }
      facts      [text] short facts about the library, for the status bar
-     groups     [{ id, name, note, icon, short }] the panels settings go in
+     groups     [{ id, name, note, icon, short, category }] the panels settings
+                go in. Panels that share a category are kept together under
+                its heading, and so are their icons
      settings   the list Playground.settings() takes, plus
                   default       its starting value
                   previewOnly   true when it changes only what is shown.
@@ -31,7 +33,7 @@
      presets    { noun, items: [{ name, values }] } a tab for each, which
                 the person can rename, reorder, duplicate, delete, save and load
      code       function (values, ctx) → [{ name, text, filename, type }]
-     panels     extra dock panels: [{ id, name, note, icon, render(el, ctx) }].
+     panels     extra dock panels: [{ id, name, note, icon, category, render(el, ctx) }].
                 render may return an update function, as a preview's does.
      start(ctx) called once, after everything above exists
 
@@ -371,16 +373,16 @@
     var api, form, barForm, snippets = [], snip = 0, custom = [];
 
     var panels = groups.map(function (g) {
-      return { id: 'pg-' + g.id, name: g.name, note: g.note, short: g.short,
+      return { id: 'panel-' + g.id, name: g.name, note: g.note, short: g.short, category: g.category,
                icon: g.icon || 'pg-settings',
                html: '<div data-group="' + g.id + '"></div>' +
                      '<button class="btn pg-reset" type="button" data-reset="' + g.id + '">Reset</button>' };
     });
     (def.panels || []).forEach(function (p) {
-      panels.push({ id: 'pg-' + p.id, name: p.name, note: p.note, short: p.short,
+      panels.push({ id: 'panel-' + p.id, name: p.name, note: p.note, short: p.short, category: p.category,
                     icon: p.icon, html: '<div data-custom="' + p.id + '"></div>' });
     });
-    panels.push({ id: 'pg-about', name: 'About', icon: 'pg-about', html: '<div class="about"></div>' });
+    panels.push({ id: 'panel-about', name: 'About', icon: 'pg-about', html: '<div class="about"></div>' });
 
     Playground.mount({
       id: id, name: about.name, style: def.style, icons: def.icons, iconGrid: def.iconGrid,
@@ -467,7 +469,7 @@
 
       buildAbout(api.root.querySelector('.about'));
       if (byId('pg-install')) {
-        byId('pg-install').addEventListener('click', function () { api.openPanel('pg-about'); });
+        byId('pg-install').addEventListener('click', function () { api.openPanel('panel-about'); });
       }
       byId('pg-share').addEventListener('click', share);
 
