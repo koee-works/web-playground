@@ -238,3 +238,21 @@ test('the preview switcher never covers a preview', async () => {
   });
   assert.ok(gap >= 0, 'overlaps by ' + -gap);
 });
+
+test('both handles resize on drag and reset on double-click', async () => {
+  const p = await open(browser, BOX);
+  for (const [grip, box, side, dx, dy] of [
+    ['#dock-grip', '#dock', 'width', -60, 0], ['#drawer-grip', '#drawer', 'height', 0, -60]]) {
+    const size = async () => (await p.locator(box).boundingBox())[side];
+    const start = await size();
+    const g = await p.locator(grip).boundingBox();
+    const x = g.x + g.width / 2, y = g.y + g.height / 2;
+    await p.mouse.move(x, y);
+    await p.mouse.down();
+    await p.mouse.move(x + dx, y + dy);
+    await p.mouse.up();
+    assert.ok(await size() > start + 40, box + ' grew');
+    await p.dblclick(grip);
+    assert.equal(await size(), start, box + ' went back');
+  }
+});

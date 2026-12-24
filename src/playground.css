@@ -135,7 +135,7 @@
   --rail-w-narrow: 66px;
   --dock-default: 310px;
   --dockrail-w: calc(24px + 2 * var(--sp-5));   /* an icon and its padding */
-  --drawer-default: 208px;
+  --drawer-default: 220px;
   --menu-w: 212px;
   --label-w: 58px;
   --num-w: 54px;
@@ -376,14 +376,24 @@ input:focus-visible,
 .drawer[data-open="false"] { height: auto; grid-template-rows: auto auto; }
 .drawer[data-open="false"] .drawer-body,
 .drawer[data-open="false"] .drawer-grip { display: none; }
-.drawer-grip { height: 5px; cursor: ns-resize; background: none; }
-.drawer-grip:hover, .drawer-grip:focus-visible { background: var(--accent-soft); }
+/* The two edges that resize look like handles: a shaded strip with dots,
+   which takes the accent while it is pointed at or dragged. */
+.dock-grip, .drawer-grip {
+  display: grid; place-items: center; padding: 0; border: 0;
+  background: var(--sunken); color: var(--ink-2); touch-action: none;
+  transition: background-color .12s, color .12s;
+}
+.drawer-grip { height: 10px; cursor: ns-resize; border-bottom: 1px solid var(--line-soft); }
+.dock-grip::before, .drawer-grip::before {
+  content: ""; width: 8px; height: 24px;
+  background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 0 / 4px 4px;
+}
+.drawer-grip::before { width: 24px; height: 8px; }
+:is(.dock-grip, .drawer-grip):is(:hover, :focus-visible, :active) { background: var(--accent); color: var(--surface); }
 .drawer-head {
   display: flex; align-items: center; gap: var(--sp-9);
-  padding: 0 var(--sp-10) var(--sp-7); flex-wrap: wrap;
+  padding: var(--sp-7) var(--sp-10); flex-wrap: wrap;
 }
-/* Closed, the grip above the head is gone; even out the space it left. */
-:where(.drawer[data-open="false"]) .drawer-head { padding-top: var(--sp-7); }
 .drawer-toggle, .pg-toggle {
   display: flex; align-items: center; gap: var(--sp-7);
   font-family: var(--display); font-weight: var(--display-weight); font-size: var(--fs-md);
@@ -402,11 +412,9 @@ input:focus-visible,
 /* The dock widens from its left edge and each group takes a height from
    the one below it, as the reference's dock does. */
 .dock-grip {
-  width: 5px; flex: 0 0 auto; cursor: ew-resize;
-  background: none; border: 0; padding: 0;
+  width: 11px; flex: 0 0 auto; cursor: ew-resize;
   border-left: 1px solid var(--line-soft);
 }
-.dock-grip:hover, .dock-grip:focus-visible { background: var(--accent-soft); }
 
 .pg-grip {
   display: block; width: 100%; height: 5px; cursor: ns-resize;

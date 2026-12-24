@@ -177,7 +177,7 @@
         '<div class="drawer" id="drawer" data-open="' + open + '">' +
           '<div class="drawer-grip" id="drawer-grip" role="separator" ' +
                'aria-label="Resize the ' + esc((drawerOpts.title || 'output').toLowerCase()) +
-               ' drawer" tabindex="0"></div>' +
+               ' drawer" title="Drag to resize, double-click to reset" tabindex="0"></div>' +
           '<div class="drawer-head">' +
             '<button class="drawer-toggle" id="drawer-toggle" aria-expanded="' + open + '">' +
               '<span class="caret"></span><span id="drawer-title">' +
@@ -235,7 +235,7 @@
           drawerHTML +
         '</div>' +
         (panels.length
-          ? '<button class="dock-grip" id="dock-grip" aria-label="Resize the panel dock"></button>' +
+          ? '<button class="dock-grip" id="dock-grip" aria-label="Resize the panel dock" title="Drag to resize, double-click to reset"></button>' +
             '<div class="dock" id="dock">' +
               '<div class="dockrail" id="dockrail" role="tablist" aria-label="Panel groups"></div>' +
               '<div class="dockbody" id="dockbody">' + groups + '</div>' +
@@ -500,7 +500,7 @@
     function saveShell() { store(keys.shell, JSON.stringify(shell)); }
 
     /* One drag handler for every grip: a pointer press captures the pointer
-       so the drag survives leaving the 5px target, and the arrow keys do the
+       so the drag survives leaving the narrow target, and the arrow keys do the
        same job for anyone not using a mouse. */
     function grip(el, o) {
       var dragging = false;
@@ -597,7 +597,8 @@
           drawerEl.style.setProperty('--drawer-h', Math.round(v) + 'px');
           dh = Math.round(v);
         },
-        save: function () { if (dh) store(keys.drawer, String(dh)); },
+        reset: function () { drawerEl.style.removeProperty('--drawer-h'); dh = 0; },
+        save: function () { store(keys.drawer, dh ? String(dh) : ''); },
         less: 'ArrowDown', more: 'ArrowUp'
       });
     }
