@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Box Shadow</title>
+<link rel="stylesheet" href="../../src/playground.css">
+<style>
+.demo { width: 260px; height: 140px; display: grid; place-items: center;
+  background: var(--panel); border: 1px solid var(--line-soft); color: var(--ink); }
+</style>
+</head>
+<body>
+<script src="../../src/playground.js"></script>
+<script src="../../src/settings.js"></script>
+<script src="../../src/page.js"></script>
+<script>
+/* The smallest useful library page: one preview, one snippet, no presets.
+   The "library" is the browser's own box-shadow. */
+function shadow(v, color) {
+  return '0 ' + v.y + 'px ' + v.blur + 'px ' + color;
+}
+Playground.page({
+  id: 'box-shadow',
+  about: { name: 'Box Shadow', summary: 'The shadow every browser already has.' },
+  settings: [
+    { id: 'y', type: 'slider', label: 'Offset', min: 0, max: 60, unit: 'px', default: 12 },
+    { id: 'blur', type: 'slider', label: 'Blur', min: 0, max: 100, unit: 'px', default: 30 },
+    { id: 'color', type: 'color', label: 'Color', default: '#777777' },
+    { id: 'radius', type: 'slider', label: 'Preview Corners', min: 0, max: 40, unit: 'px',
+      default: 6, previewOnly: true }
+  ],
+  previews: [{ name: 'Card', render: function (el) {
+    var card = document.createElement('div');
+    card.className = 'demo';
+    card.textContent = 'A card';
+    el.appendChild(card);
+    return function (ctx) {
+      card.style.boxShadow = shadow(ctx.values, ctx.values.color);
+      card.style.borderRadius = ctx.values.radius + 'px';
+    };
+  } }],
+  code: function (v) {
+    return [{ name: 'CSS', filename: 'box-shadow.css', type: 'text/css',
+              text: '.card {\n  box-shadow: ' + shadow(v, v.color) + ';\n}\n' }];
+  }
+});
+</script>
+</body>
+</html>

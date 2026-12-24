@@ -1,0 +1,275 @@
+/* Dither Shadow Studio — the dither-shadow tool for Playground.
+
+ Only what is specific to dithered shadows lives here: the mode chooser,
+ the preview components, the board, the state and transition controls.
+ The shell, the tokens and the controls come from playground.css. */
+
+
+:root {
+  /* The page's own shadows are made of ink, like everything else here. A
+     fine grain rather than the chunky cells the demo specs use — the
+     algorithm is picked fresh on each load. */
+  --ds-color: var(--ink);
+  --ds-pixel: 1px;
+  --ds-strength: 0.5;
+}
+/* The preview component is focusable only so its :focus-visible shadow can
+   be demonstrated, so it gets a loose dashed mark instead of the ring. */
+.cmp:focus-visible { outline: 1px dashed var(--accent); outline-offset: 8px; }
+
+/* ================= Chooser ================= */
+
+.chooser {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 16px;
+}
+.chooser-inner { width: 100%; max-width: 860px; }
+.chooser h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.2; }
+.lede {
+  color: var(--ink-2);
+  margin: 0 0 32px;
+  max-width: 56ch;
+  font-size: 13px;
+}
+
+/* The gap has to clear both cards' shadows, or the dither from one bleeds
+   into the other. */
+.choices { display: grid; gap: 54px 40px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .choices { grid-template-columns: 1fr 1fr; } }
+
+.choice {
+  position: relative;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 0;
+  padding: 22px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  /* Geometry only — pixel, strength and algorithm come from :root. */
+  --ds-offset-y: 13px;
+  --ds-blur: 30px;
+}
+.choice:hover { border-color: var(--accent); }
+.choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.choice h2 { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 10px; }
+.choice-ico { display: flex; color: var(--ink-2); }
+.choice-ico .ico { width: 22px; height: 22px; }
+.choice-tag {
+  font: 10px/1 var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.choice p { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+.choice ul {
+  margin: 0; padding: 0; list-style: none;
+  display: grid; gap: 5px;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 11px;
+}
+.choice li { font-size: 12px; color: var(--ink-2); display: flex; gap: 8px; }
+.choice li::before { content: "·"; color: var(--ink-3); }
+.choice-go {
+  margin-top: auto; padding-top: 4px;
+  font-size: 12px; color: var(--accent);
+}
+
+.chooser-foot { margin: 50px 0 0; font-size: 12px; color: var(--ink-3); }
+.chooser-meta { display: block; margin-top: 7px; font-size: 11.5px; color: var(--ink-3); }
+.chooser-meta b { font-weight: 400; color: var(--ink-2); }
+.mode-badge {
+  display: flex; align-items: center; gap: 7px; flex: 0 0 auto;
+  font-size: 11.5px; color: var(--ink-2);
+  padding: 4px 4px 4px 9px;
+  border: 1px solid var(--line-soft);
+}
+.mode-badge .dot { width: 6px; height: 6px; border-radius: 0; background: var(--accent); }
+.mode-badge button {
+  font: 11px/1 var(--body);
+  padding: 4px 7px; border: 0; border-radius: 0;
+  background: var(--sunken); color: var(--ink-2); cursor: pointer;
+}
+.mode-badge button:hover { color: var(--accent); }
+.controlbar .cb-sel { width: 150px; flex: 0 0 auto; padding: 5px 8px; }
+.controlbar .cb-shape { width: 124px; flex: 0 0 auto; padding: 5px 8px; }
+.controlbar .size-row { flex: 0 0 auto; width: 192px; }
+.controlbar .size-row input { width: 100%; padding: 5px 6px; }
+#host { background-color: var(--panel); border: 1px solid var(--cmp-line);
+        cursor: default; }
+
+/* ---------- Theme board ---------- */
+
+#canvas[data-view="theme"] { place-items: start center; padding: 44px 24px; }
+
+.board {
+  display: flex; flex-wrap: wrap;
+  /* Shadows need room, or neighbours' dither bleeds together. */
+  gap: 68px 52px;
+  align-items: flex-start; justify-content: center;
+  width: 100%;
+}
+.slot { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.slot-cap {
+  /* margin-top is set per slot, to clear that shadow's own reach */
+  font-size: 10.5px; line-height: 1.5; text-align: center;
+  color: var(--cap, #6f6d65);
+  cursor: pointer; white-space: nowrap;
+}
+.slot-cap b { font-weight: 400; color: var(--capName, #44423c); }
+.slot[data-active="true"] .slot-cap b { color: var(--accent); }
+.slot[data-active="true"] .slot-cap b::before { content: "▸ "; }
+
+/* ---------- Runtime motion (prototype) ---------- */
+
+#canvas[data-view="motion"] { place-items: start center; padding: 36px 24px 96px; }
+.motion { display: flex; flex-direction: column; align-items: center; gap: 40px; width: 100%; }
+.motion-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.motion-what { font-size: 11px; color: var(--cap, var(--ink-2)); }
+#canvas[data-bg="ink"] .motion-what { color: color-mix(in srgb, var(--page) 78%, var(--ink)); }
+.motion-row {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  /* Shadows need room, or neighbours' dither bleeds together. */
+  gap: 56px 64px;
+}
+/* The prototypes draw on a canvas positioned against the component. */
+.motion .cmp { position: relative; }
+.motion-slot .slot-cap { cursor: default; white-space: normal; max-width: 220px; }
+.mo-cost { font-variant-numeric: tabular-nums; }
+
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 11px;
+             color: var(--ink-2); margin: 2px 0 6px; cursor: pointer; }
+.check-row[hidden] { display: none; }
+
+/* Transition controls, shown only while a non-resting state is open. */
+#state-anim { margin-top: 10px; }
+#state-anim[hidden] { display: none; }
+.anim-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.anim-row label { flex: 0 0 56px; font-size: 10px; letter-spacing: .06em;
+                  text-transform: uppercase; color: var(--ink-2); }
+.anim-row input[type="range"] { flex: 1 1 auto; min-width: 0; }
+.anim-row output { flex: 0 0 62px; text-align: right; font-size: 11px;
+                   font-variant-numeric: tabular-nums; }
+/* Captions sit on the field, not on a component, so they track the field.
+   They are 10.5px, so they are held above 4.5:1 on all three. */
+#canvas[data-bg="paper"] .slot-cap { --cap: var(--ink-2); --capName: var(--ink); }
+#canvas[data-bg="ink"]   .slot-cap {
+  --cap: color-mix(in srgb, var(--page) 78%, var(--ink));
+  --capName: var(--page);
+}
+#canvas[data-bg="mid"]   .slot-cap { --cap: #1a1a18; --capName: #000000; }
+#canvas[data-bg="ink"] .slot[data-active="true"] .slot-cap b { color: var(--page); }
+
+/* Component tokens, derived from the pairing so previews are themed too. */
+#canvas, .cmp {
+  --cmp-bg: var(--panel);
+  --cmp-line: color-mix(in srgb, var(--ink) 18%, var(--panel));
+  --cmp-ink: var(--ink);
+  /* 72%: at anything lighter the lower-contrast pairings drop component
+     body text under 4.5:1 against their own panel. */
+  --cmp-ink2: color-mix(in srgb, var(--ink) 72%, var(--panel));
+}
+
+/* The components themselves. Opaque, as any shadow host must be — and
+   never `overflow: hidden`, which would clip the ::before shadow layer
+   away along with the content. Clipping belongs on the inner wrapper. */
+.cmp {
+  background-color: var(--cmp-bg);
+  border: 1px solid var(--cmp-line);
+  color: var(--cmp-ink);
+  font-size: 11px;
+  cursor: pointer;
+}
+.cmp-pad, .cmp-center, .cmp-lead, .cmp-bar { overflow: hidden; border-radius: inherit; }
+
+.cmp-pad { padding: 13px 15px; display: flex; flex-direction: column; gap: 7px; height: 100%; }
+.cmp-pad--tight { padding: 10px 13px; gap: 3px; height: auto; }
+.cmp h4 { margin: 0; font-size: 12px; font-family: var(--display); font-weight: 400; }
+.cmp p { margin: 0; font-size: 10.5px; color: var(--cmp-ink2); line-height: 1.5; }
+
+/* Icons: Streamline "Pixel Mono – Free", CC BY 4.0. They are drawn on a
+   32px grid, so they stay square-edged at small sizes like the dither. */
+.cmp-row { display: flex; align-items: center; gap: 7px; }
+.cmp-row h4 { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-tag {
+  font-size: 9px; letter-spacing: .06em; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 0;
+  background: color-mix(in srgb, var(--ink) 9%, var(--panel));
+  /* Measured against the chip's own tint, not the panel behind it. */
+  color: color-mix(in srgb, var(--ink) 84%, var(--panel));
+}
+
+/* A 1-bit meter: ink cells on a cleared track, same grid as everything else. */
+.cmp-meter {
+  height: 8px; border: 1px solid var(--cmp-line);
+  padding: 1px; display: flex;
+}
+.cmp-meter i {
+  display: block; height: 100%;
+  background-image: repeating-conic-gradient(currentColor 0% 25%, transparent 0% 50%);
+  background-size: 2px 2px;
+}
+
+.cmp-dim { color: var(--cmp-ink2); font-size: 10px; }
+.cmp-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cmp-foot--end { justify-content: flex-end; }
+.cmp-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; padding: 5px 9px; border-radius: 0;
+  border: 1px solid var(--cmp-line);
+  white-space: nowrap;
+}
+.cmp-chip--solid { background: var(--ink); color: var(--panel); border-color: transparent; }
+
+.cmp-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.cmp-list li {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; color: var(--cmp-ink2);
+}
+
+.cmp-center { display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; font-size: 11px; }
+.cmp-lead { display: flex; align-items: center; gap: 8px; padding: 0 11px; height: 100%; color: var(--cmp-ink2); }
+.cmp-lead span { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-lead kbd {
+  font: inherit; font-size: 9px; padding: 2px 5px; border-radius: 4px;
+  border: 1px solid var(--cmp-line);
+}
+
+.cmp-bar { display: flex; align-items: center; gap: 2px; padding: 0 4px; height: 100%; }
+.cmp-bar span {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; padding: 6px 9px; border-radius: 0; color: var(--cmp-ink2);
+}
+.cmp-bar span:first-child {
+  background: color-mix(in srgb, var(--ink) 9%, var(--panel));
+  color: var(--cmp-ink);
+}
+
+/* List row */
+.cmp-rowline { display: flex; align-items: center; gap: 10px; padding: 0 11px; height: 100%; overflow: hidden; border-radius: inherit; }
+.cmp-rowtext { display: grid; gap: 1px; min-width: 0; flex: 1 1 auto; }
+.cmp-rowtext b { font-weight: 400; font-size: 11px; }
+.cmp-rowend { color: var(--cmp-ink2); display: flex; }
+
+/* 1-bit imagery. Ink is black on transparent, so dark mode just flips it. */
+.cmp-img { display: block; image-rendering: pixelated; }
+/* The sky in these sources is pure paper, so without a rule the media
+   area would dissolve into the card. */
+.cmp-img--top {
+  border-radius: inherit; border-end-start-radius: 0; border-end-end-radius: 0;
+  border-bottom: 1px solid var(--cmp-line);
+}
+.cmp-img--fill { width: 100%; height: 100%; border-radius: inherit; }
+.cmp-avatar { flex: 0 0 auto; border-radius: 0; }
+:root[data-tone="dark"] .cmp-img { filter: invert(1); }
+.cmp-tile { background-color: var(--cmp-bg); }
+.states { display: flex; flex-wrap: wrap; gap: 5px; }
+.size-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+

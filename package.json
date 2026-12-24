@@ -1,0 +1,18 @@
+{
+  "name": "web-playground",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A front end for trying out web libraries: adjust the settings, see the result, copy the code.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\" \"examples/**/*.test.mjs\"",
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "dependencies": {
+    "dither-shadow": "github:koee-works/dither-shadow"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
