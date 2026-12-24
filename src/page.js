@@ -179,12 +179,14 @@
     function duplicate() {
       addItem(item(freeName(current().name), current().values));
     }
-    function removeItem() {
+    function removeItem(i) {
       if (state.items.length < 2) return;
-      var gone = current().name;
+      var gone = state.items[i].name;
       remember();
-      state.items.splice(state.active, 1);
-      state.active = Math.max(0, state.active - 1);
+      state.items.splice(i, 1);
+      // Deleting another tab leaves the one being edited in front.
+      if (i <= state.active) state.active = Math.max(0, state.active - 1);
+      lastKey = '';
       redraw();
       api.toast('Deleted ' + gone + '. Undo is in the Edit menu.');
     }
@@ -488,7 +490,20 @@
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', i === state.active ? 'true' : 'false');
         b.addEventListener('click', function () { state.active = i; lastKey = ''; redraw(); });
-        tabs.appendChild(b);
+        var box = tabs.appendChild(make('span', 'tab-box'));
+        box.setAttribute('role', 'presentation');
+        box.appendChild(b);
+        // The last one stays: the page always edits something.
+        if (state.items.length > 1) {
+          var close = make('button', 'tab-close');
+          close.type = 'button';
+          close.title = 'Delete ' + x.name;
+          close.setAttribute('aria-label', 'Delete ' + x.name);
+          close.innerHTML = '<svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true">' +
+            '<path d="M1 1l6 6M7 1L1 7" stroke="currentColor" stroke-width="1.4"/></svg>';
+          close.addEventListener('click', function () { removeItem(i); });
+          box.appendChild(close);
+        }
         if (hadFocus && i === state.active) b.focus();
       });
       var add = make('button', 'tab-add', '+');
@@ -538,7 +553,7 @@
       if (def.presets) {
         file.push(
           { label: 'Duplicate ' + noun, run: duplicate },
-          { label: 'Delete ' + noun, run: removeItem, off: function () { return state.items.length < 2; } },
+          { label: 'Delete ' + noun, run: function () { removeItem(state.active); }, off: function () { return state.items.length < 2; } },
           null);
       }
       file.push(

@@ -256,3 +256,21 @@ test('both handles resize on drag and reset on double-click', async () => {
     assert.equal(await size(), start, box + ' went back');
   }
 });
+
+test('a tab\'s x deletes that preset, keeps the current one, and can be undone', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }],
+    presets: { noun: 'style', items: [{ name: 'One' }, { name: 'Two' }, { name: 'Three' }] } }`);
+  const names = () => p.locator('.tab').allTextContents();
+  const on = () => p.locator('.tab[aria-selected="true"]').textContent();
+  await p.click('.tab >> text=Three'); await settle(p);
+  await p.click('[aria-label="Delete One"]'); await settle(p);
+  assert.deepEqual(await names(), ['Two', 'Three']);
+  assert.equal(await on(), 'Three');
+  await p.click('[aria-label="Delete Three"]'); await settle(p);
+  assert.deepEqual(await names(), ['Two']);
+  assert.equal(await p.locator('.tab-close').count(), 0, 'the last one stays');
+  await p.click('#menus .menu > button:text-is("Edit")');
+  await p.click('.menu[data-open] [role=menuitem]:has-text("Undo")'); await settle(p);
+  assert.deepEqual(await names(), ['Two', 'Three']);
+  assert.deepEqual(p.errors, []);
+});

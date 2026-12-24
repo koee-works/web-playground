@@ -618,6 +618,17 @@ input:focus-visible,
   cursor: pointer; white-space: nowrap;
 }
 .tab[aria-selected="true"] { background: var(--surface); border-color: var(--line); color: var(--ink); }
+/* A tab that can be deleted: its x is a button of its own, laid over the
+   tab's right end. */
+.tab-box { position: relative; display: flex; flex: 0 0 auto; }
+.tab-box .tab:not(:only-child) { padding-right: 27px; }
+.tab-close {
+  position: absolute; top: 3px; bottom: 3px; right: 3px; width: 20px;
+  display: grid; place-items: center; padding: 0; border: 0;
+  background: none; border-radius: var(--radius-sm); color: var(--ink-3); cursor: pointer;
+}
+.tab-close:hover { background: var(--sunken); color: var(--ink); }
+.tab-close:focus-visible { outline-offset: -2px; }
 .tab-add {
   flex: 0 0 auto; font: var(--fs-lg)/1 var(--body);
   width: 26px; height: 26px;
