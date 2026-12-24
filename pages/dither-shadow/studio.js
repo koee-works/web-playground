@@ -1409,7 +1409,7 @@
         var u = document.createElement('span');
         u.className = 'num-unit';
         u.textContent = unit;
-        val.appendChild(num); val.appendChild(u);
+        val.appendChild(Playground.stepper(num)); val.appendChild(u);
 
         i.addEventListener('input', function () { set(+i.value); commit(); });
 

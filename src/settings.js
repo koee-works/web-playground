@@ -22,6 +22,9 @@
    model   { get() → values, set(id, value) }. set() should apply the value
            and schedule whatever redraws, then call form.sync().
 
+   Playground.stepper(input) gives a number field of your own the same
+   up and down arrows.
+
    Returns { sync(), row(id) }. The controls are built once and only synced
    after that, so a redraw never takes a slider out from under the pointer. */
 
@@ -47,6 +50,47 @@
   function put(input, v) {
     if (document.activeElement !== input) input.value = v;
   }
+
+  /* A number field with up and down arrows in the page's own style, in place
+     of the browser's. They are for the mouse and touch: the arrow keys already
+     step the field, so the buttons stay out of the tab order. Holding one
+     repeats. The field gets the events that typing in it would cause. */
+  Playground.stepper = function (num) {
+    var box = el('span', 'stepper');
+    box.appendChild(num);
+    var arrows = box.appendChild(el('span', 'stepper-arrows'));
+    arrows.setAttribute('aria-hidden', 'true');
+    [['stepUp', 'M1 4.5L4 1.5l3 3'], ['stepDown', 'M1 1.5l3 3 3-3']].forEach(function (a) {
+      var b = arrows.appendChild(el('button'));
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.innerHTML = '<svg viewBox="0 0 8 6" width="8" height="6"><path d="' + a[1] +
+        '" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+      var timer = 0;
+      function step() {
+        var before = num.value;
+        num[a[0]]();
+        if (num.value !== before) num.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      function stop() {
+        if (!timer) return;
+        clearTimeout(timer);
+        timer = 0;
+        num.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      b.addEventListener('pointerdown', function (e) {
+        if (e.button) return;
+        e.preventDefault();
+        b.setPointerCapture(e.pointerId);
+        step();
+        timer = setTimeout(function again() { step(); timer = setTimeout(again, 60); }, 400);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) {
+        b.addEventListener(n, stop);
+      });
+    });
+    return box;
+  };
 
   var BUILD = {
     slider: numeric, number: numeric,
@@ -172,7 +216,7 @@
     num.setAttribute('inputmode', 'decimal');
     num.min = d.min; num.max = d.max; num.step = d.step;
     num.setAttribute('aria-label', d.name || d.label);
-    val.appendChild(num);
+    val.appendChild(Playground.stepper(num));
     val.appendChild(el('span', 'num-unit', d.unit || ''));
     top.appendChild(val);
     row.appendChild(top);

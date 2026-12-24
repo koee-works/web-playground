@@ -274,3 +274,17 @@ test('a tab\'s x deletes that preset, keeps the current one, and can be undone',
   assert.deepEqual(await names(), ['Two', 'Three']);
   assert.deepEqual(p.errors, []);
 });
+
+test('number fields step with their arrows, up to the limit', async () => {
+  const p = await open(browser, BOX);
+  const num = p.locator('.num[aria-label="Offset"]');
+  const [up, down] = await p.locator('.stepper', { has: num }).locator('button').all();
+  await up.click(); await settle(p);
+  assert.equal(await num.inputValue(), '13');
+  assert.match(await code(p), /0 13px/);
+  await down.click(); await down.click(); await settle(p);
+  assert.match(await code(p), /0 11px/);
+  await down.hover();
+  await p.mouse.down(); await p.waitForTimeout(1600); await p.mouse.up();
+  assert.equal(await num.inputValue(), '0', 'holding repeats and stops at the limit');
+});

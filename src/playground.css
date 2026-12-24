@@ -680,6 +680,27 @@ input[type="number"].num {
 .num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"].num:hover { border-color: var(--line); }
 input[type="number"].num:focus { border-color: var(--accent); }
+/* Up and down arrows, inside the field's right edge. */
+.stepper { position: relative; display: inline-flex; align-items: baseline; }
+.stepper input[type="number"].num { width: calc(var(--num-w) + 14px); padding-right: 21px; }
+.stepper-arrows {
+  position: absolute; top: 1px; right: 1px; bottom: 1px; width: 16px;
+  display: grid; grid-template-rows: 1fr 1fr;
+  border-left: 1px solid var(--line-soft);
+}
+.stepper-arrows button {
+  display: grid; place-items: center; min-height: 0; padding: 0; border: 0;
+  background: none; color: var(--ink-3); cursor: pointer; touch-action: none;
+}
+.stepper-arrows button:first-child { border-top-right-radius: calc(var(--radius) - 1px); }
+.stepper-arrows button:last-child { border-bottom-right-radius: calc(var(--radius) - 1px); }
+.stepper-arrows button:hover { background: var(--sunken); color: var(--ink); }
+.stepper-arrows button:active { background: var(--accent); color: var(--surface); }
+/* Room for a finger. */
+@media (pointer: coarse) {
+  .stepper input[type="number"].num { width: calc(var(--num-w) + 30px); padding-right: 37px; }
+  .stepper-arrows { width: 32px; }
+}
 .num-unit { font-size: var(--fs-xs); color: var(--ink-3); min-width: 14px; }
 
 input[type="range"] {
