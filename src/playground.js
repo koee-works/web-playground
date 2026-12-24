@@ -29,7 +29,7 @@
      rail        html for the top of the tool rail
      canvas      { surfaces: true, zoom: true, stage, html, bar, float }
                  stage goes inside the scaled #zoomer; html goes beside it
-                 in the #canvas; bar is a row above the
+                 in the #canvas; bar is a notch above the
                  canvas that content never scrolls under; float is a strip
                  floating over the canvas
      drawer      { title, head, body, open, icon, short } the output drawer
@@ -225,7 +225,7 @@
         '<div class="rail" id="rail"' + (rail ? '' : ' hidden') + '>' + rail + '</div>' +
         '<div class="stage">' +
           '<div class="canvas-wrap">' +
-            (canvasOpts.bar ? '<div class="canvas-bar">' + canvasOpts.bar + '</div>' : '') +
+            (canvasOpts.bar ? '<div class="canvas-bar"><div class="notch">' + canvasOpts.bar + '</div></div>' : '') +
             '<div class="canvas" id="canvas" data-bg="paper">' +
               '<div class="zoomer" id="zoomer">' + (canvasOpts.stage || '') + '</div>' +
               (canvasOpts.html || '') +

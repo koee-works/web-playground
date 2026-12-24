@@ -325,14 +325,40 @@ input:focus-visible,
 .stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
 .canvas-wrap { position: relative; min-height: 0; min-width: 0; display: grid; }
 .canvas-wrap:has(> .canvas-bar) { grid-template-rows: auto minmax(0, 1fr); }
+/* The preview switcher hangs from the bar above as a notch: same fill, its
+   outline running into that bar's border. The row it hangs in is the canvas's
+   color, so the canvas seems to reach up around it, but nothing scrolls
+   under it; what scrolls away fades out just below. */
+.canvas-wrap { --field: var(--page); --notch: var(--surface); --notch-r: calc(var(--radius) * 2); }
+.canvas-wrap:has(> .canvas[data-bg="ink"]) { --field: var(--ink); }
+.canvas-wrap:has(> .canvas[data-bg="mid"]) { --field: #8d8d8a; }
+.playground:has(> .tabsbar + .shell-main) .canvas-wrap { --notch: var(--bg); }
 .canvas-bar {
-  display: flex; min-width: 0; overflow-x: auto;
-  padding: var(--sp-6) var(--sp-10); background: var(--surface);
-  border-bottom: 1px solid var(--line-soft);
+  position: relative; z-index: 1; display: flex; justify-content: center; min-width: 0;
+  padding: 0 calc(var(--notch-r) + var(--sp-4)); background: var(--field); transition: background-color .15s;
 }
-/* Auto margins center the buttons without cutting off the first when they
-   are wider than the row. */
-.canvas-bar > .seg { margin: 0 auto; flex: none; }
+.canvas-bar::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; pointer-events: none;
+  background: linear-gradient(var(--field), transparent);
+}
+.notch {
+  position: relative; min-width: 0; margin-top: -1px;
+  padding: var(--sp-5) var(--sp-8) var(--sp-6); background: var(--notch);
+  border: 1px solid var(--line-soft); border-top: 0;
+  border-radius: 0 0 var(--notch-r) var(--notch-r);
+}
+/* The curves where it meets the bar. */
+.notch::before, .notch::after {
+  content: ""; position: absolute; top: 0; width: var(--notch-r); height: calc(var(--notch-r) + 1px);
+  background: radial-gradient(circle at var(--at) 100%, transparent calc(var(--notch-r) - 1px),
+    var(--line-soft) calc(var(--notch-r) - .5px), var(--line-soft) calc(var(--notch-r) + .25px),
+    var(--notch) calc(var(--notch-r) + .75px));
+}
+.notch::before { right: 100%; --at: 0; }
+.notch::after  { left: 100%; --at: 100%; }
+.notch .seg { display: flex; background: none; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.notch .seg button:focus-visible { outline-offset: -2px; }
+.notch .seg button[aria-pressed="true"] { background: var(--sunken); }
 .canvas-float {
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
   display: flex; gap: var(--sp-7); z-index: 5;
