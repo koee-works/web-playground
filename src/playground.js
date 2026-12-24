@@ -16,8 +16,9 @@
                  tool picks the style that suits what it renders.
      storage     { pairing, shell, drawer } localStorage keys, so two tools
                  on one origin keep separate arrangements
-     icons       { name: '<path …>' } SVG bodies; iconGrid { name: 24 } for
-                 any not drawn on 32 units
+     icons       { name: '<svg …>' } whole SVG files, such as Iconoir's, or
+                 '<path …>' bodies drawn on 32 units, with iconGrid
+                 { name: 24 } for any on another grid
      intro       { html } a screen shown instead of the shell until the
                  tool calls api.showShell()
      menus       function (api) → [{ name, items: [item | null] }], asked
@@ -63,6 +64,7 @@
      offerFile({ text, type, localName, hostedName, hostedToast })
      setBusy(busy, label), showIntro(), showShell(), isShellShown()
      openPanel(id), togglePanel(id), setPanel(id, open)
+     setDock(open), dockOpen()   the column of panels; its icons always show
      setDrawer(open), drawerOpen(), setDrawerTitle(text)
      setZoomVisible(visible), setSurfacesVisible(visible), pairing(), copy(text, msg)
 
@@ -134,21 +136,33 @@
 
     /* ---------------- icons ---------------- */
 
-    // Icons Playground falls back on when a tool gives none for a part.
+    // Iconoir (iconoir.com, MIT) is the icon set wherever a tool gives none of
+    // its own: the filled version of an icon, or the outlined one where there
+    // is no other. They are drawn on 24 units.
+    var LINE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+               'stroke-linecap="round" stroke-linejoin="round">';
     var ICONS = {
-      'pg-output': '<path d="M11 7H7v18h4v-3H10V10h1zM21 7h4v18h-4v-3h1V10h-1zM14 14h4v4h-4z"/>',
-      'pg-settings': '<path fill="currentColor" d="M4 8h12v2H4zM22 8h6v2h-6zM17 5h4v8h-4zM4 22h5v2H4zM15 22h13v2H15zM10 19h4v8h-4z"/>',
-      'pg-about': '<path fill="currentColor" d="M14 6h4v4h-4zM11 14h7v9h3v3H11v-3h3v-6h-3z"/>'
+      // code-brackets, settings, nav-arrow-right, info-circle
+      'pg-output': LINE + '<path d="M9.00001 21L8.00001 21C6.89544 21 6.00001 20.1057 6.00001 19.0011C6.00001 17.4501 6.00001 15.3443 6 14C6 13 4.5 12 4.5 12C4.5 12 6.00001 11 6.00001 10C6.00001 8.827 6.00001 6.62207 6.00001 4.99914C6.00001 3.89457 6.89544 3 8.00001 3L9.00001 3" /><path d="M15 21L16 21C17.1046 21 18 20.1057 18 19.0011C18 17.4501 18 15.3443 18 14C18 13 19.5 12 19.5 12C19.5 12 18 11 18 10C18 8.827 18 6.62207 18 4.99914C18 3.89457 17.1046 3 16 3L15 3" /></svg>',
+      'pg-settings': LINE + '<path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"/><path d="M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z"/></svg>',
+      'pg-fold': '<svg viewBox="0 0 24 24" stroke-width="1.5" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.71299 18.6929C8.43273 18.5768 8.25 18.3033 8.25 18V5.99998C8.25 5.69663 8.43273 5.42315 8.71299 5.30707C8.99324 5.19098 9.31583 5.25515 9.53033 5.46965L15.5303 11.4696C15.8232 11.7625 15.8232 12.2374 15.5303 12.5303L9.53033 18.5303C9.31583 18.7448 8.99324 18.809 8.71299 18.6929Z" fill="currentColor"/></svg>',
+      'pg-about': '<svg viewBox="0 0 24 24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C6.06294 22.75 1.25 17.9371 1.25 12ZM12 10.75C12.4142 10.75 12.75 11.0858 12.75 11.5V16.5C12.75 16.9142 12.4142 17.25 12 17.25C11.5858 17.25 11.25 16.9142 11.25 16.5V11.5C11.25 11.0858 11.5858 10.75 12 10.75ZM12.5675 8.00075C12.8446 7.69287 12.8196 7.21865 12.5117 6.94156C12.2038 6.66446 11.7296 6.68942 11.4525 6.99731L11.4425 7.00842C11.1654 7.3163 11.1904 7.79052 11.4983 8.06761C11.8062 8.34471 12.2804 8.31975 12.5575 8.01186L12.5675 8.00075Z" fill="currentColor"/></svg>'
     },
         GRID = {};
     Object.keys(tool.icons || {}).forEach(function (k) { ICONS[k] = tool.icons[k]; });
     Object.keys(tool.iconGrid || {}).forEach(function (k) { GRID[k] = tool.iconGrid[k]; });
 
     function icon(name, px) {
-      var g = GRID[name] || 32;
-      return '<svg class="ico" viewBox="0 0 ' + g + ' ' + g + '" width="' + px +
-             '" height="' + px + '" fill="currentColor" aria-hidden="true" focusable="false">' +
-             (ICONS[name] || '') + '</svg>';
+      var g = GRID[name] || 32, art = ICONS[name] || '';
+      var drawn = 'viewBox="0 0 ' + g + ' ' + g + '" fill="currentColor"';
+      // A whole <svg> keeps how it says to be drawn, at the size asked for.
+      var file = /<svg\b([^>]*)>([\s\S]*)<\/svg>/.exec(art);
+      if (file) {
+        drawn = file[1].replace(/\s(width|height|class|xmlns)="[^"]*"/g, '');
+        art = file[2];
+      }
+      return '<svg class="ico" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false" ' +
+             drawn + '>' + art + '</svg>';
     }
 
     /* ---------------- the document ---------------- */
@@ -479,26 +493,64 @@
     }
     function openPanel(pid) {
       if (isPhone()) { setSheet(pid); return; }
+      setDock(true);
       setPanel(pid, true);
       byId(pid).scrollIntoView({ block: 'nearest' });
     }
     // The rail's own gesture: closed opens and scrolls to it, open closes it.
+    // With the column folded away it brings the column back at that panel.
     // On a phone the same gesture opens and closes the panel's sheet.
     function togglePanel(pid) {
       if (isPhone()) { setSheet(sheet === pid ? '' : pid); return; }
-      if (byId(pid).getAttribute('data-open') === 'true') setPanel(pid, false);
+      if (dockIsOpen() && byId(pid).getAttribute('data-open') === 'true') setPanel(pid, false);
       else openPanel(pid);
     }
     function syncDockRail() {
-      Array.prototype.forEach.call(document.querySelectorAll('.dockrail button'), function (b) {
+      Array.prototype.forEach.call(document.querySelectorAll('.dockrail [data-pg]'), function (b) {
         var g = byId(b.getAttribute('data-pg'));
-        b.setAttribute('aria-selected', g && g.getAttribute('data-open') === 'true' ? 'true' : 'false');
+        b.setAttribute('aria-selected', g && dockIsOpen() && g.getAttribute('data-open') === 'true' ? 'true' : 'false');
       });
+    }
+
+    /* The whole column folds away to give the canvas its width. The icons
+       stay, against the edge of the window. A phone has sheets instead. */
+    function dockIsOpen() { return root.getAttribute('data-dock') !== 'closed'; }
+    function showDock(isOpen) {
+      root.setAttribute('data-dock', isOpen ? 'open' : 'closed');
+      var b = byId('dock-fold');
+      b.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      b.title = (isOpen ? 'Collapse' : 'Expand') + ' Settings Column';
+      b.setAttribute('aria-label', 'Settings Column');
+      syncDockRail();
+    }
+    function setDock(isOpen) {
+      if (!panels.length || isOpen === dockIsOpen()) return;
+      showDock(isOpen);
+      shell.dockClosed = !isOpen;
+      saveShell();
     }
 
     // Notched, each category's icons get a notch of their own; in the strip a
     // rule divides them.
     var iconRail = byId('dockrail'), cluster = iconRail, clusters = 0;
+    if (panels.length) {
+      var fold = document.createElement('button');
+      fold.type = 'button';
+      fold.id = 'dock-fold';
+      fold.innerHTML = icon('pg-fold', 16);
+      fold.setAttribute('aria-controls', 'dockbody');
+      fold.addEventListener('click', function () { setDock(!dockIsOpen()); });
+      if (notched) {
+        clusters++;
+        cluster = iconRail.appendChild(document.createElement('div'));
+        cluster.className = 'notch';
+        cluster.setAttribute('role', 'presentation');
+        cluster.appendChild(fold);
+      } else {
+        iconRail.appendChild(fold);
+        iconRail.appendChild(document.createElement('span')).className = 'dockrail-sep';
+      }
+    }
     panels.forEach(function (p, i) {
       if (notched && (!i || startsCategory(i))) {
         clusters++;
@@ -526,7 +578,7 @@
     syncDockRail();
     // The drawer is kept clear of the notch, which grows with the icons.
     if (notched) {
-      root.style.setProperty('--dock-notch-h', 'calc(' + panels.length + ' * (24px + var(--sp-4)) + ' +
+      root.style.setProperty('--dock-notch-h', 'calc(' + (panels.length + 1) + ' * (24px + var(--sp-4)) + ' +
         clusters + ' * (2 * var(--sp-5) + var(--sp-6)))');
     }
 
@@ -544,11 +596,12 @@
 
     /* Sizes the person has set by dragging. Kept apart from the tool's own
        data: this is how the window is arranged, not what it shows. */
-    var shell = { dockW: 0, pgH: {} };
+    var shell = { dockW: 0, dockClosed: false, pgH: {} };
     try {
       var got = JSON.parse(store(keys.shell) || 'null');
       if (got && typeof got === 'object') {
         shell.dockW = +got.dockW || 0;
+        shell.dockClosed = got.dockClosed === true;
         shell.pgH = (got.pgH && typeof got.pgH === 'object') ? got.pgH : {};
       }
     } catch (e) {}
@@ -582,6 +635,7 @@
 
     if (panels.length) {
       var dock = byId('dock');
+      showDock(!shell.dockClosed);
       if (shell.dockW) dock.style.setProperty('--dock-w', shell.dockW + 'px');
       grip(byId('dock-grip'), {
         min: 232,
@@ -763,10 +817,18 @@
         var help = list.map(function (m) { return m.name; }).indexOf('Help');
         list.splice(help === -1 ? list.length : help, 0, view);
       }
-      if (drawerOpts) {
-        if (view.items.length) view.items.push(null);
+      if (view.items.length && (panels.length || drawerOpts)) view.items.push(null);
+      if (panels.length) {
         view.items.push({
-          label: (drawerOpts.menuLabel || ((drawerOpts.title || 'Output').replace(/\s*—.*$/, '') + ' drawer')),
+          label: 'Settings Column',
+          wideOnly: true,
+          on: dockIsOpen,
+          run: function () { setDock(!dockIsOpen()); }
+        });
+      }
+      if (drawerOpts) {
+        view.items.push({
+          label: (drawerOpts.menuLabel || ((drawerOpts.title || 'Output').replace(/\s*—.*$/, '') + ' Drawer')),
           on: function () { return isDrawerOpen(); },
           run: function () { setDrawer(!isDrawerOpen()); }
         });
@@ -816,6 +878,7 @@
           mb.appendChild(mk);
           mb._item = it;
           if (it.phoneOnly) mb.classList.add('phone-only');
+          if (it.wideOnly) mb.classList.add('wide-only');
           if (!it.run) mb.disabled = true;
           mb.addEventListener('click', function () {
             closeMenus();
@@ -869,6 +932,8 @@
       openPanel: openPanel,
       togglePanel: togglePanel,
       setPanel: setPanel,
+      setDock: setDock,
+      dockOpen: dockIsOpen,
       setDrawer: setDrawer,
       drawerOpen: function () { return isDrawerOpen(); },
       isPhone: isPhone,

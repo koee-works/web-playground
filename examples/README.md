@@ -6,6 +6,7 @@ Each folder is one library's page, built on the same Playground.
 | --- | --- | --- | --- |
 | [Dither Shadow](dither-shadow) | CSS and JavaScript effect | A custom tool: hover and focus states, a board of components, and exported CSS. It has its own look, the `pixel` style. | `Playground.mount()` and `Playground.settings()` |
 | [Geist Pixel](geist-pixel) | Font | Four previews, scrolling layouts, presets you can reorder, several code snippets, and a glyph browser made as a custom preview. | `Playground.page()` |
+| [Traffic Hotspots](traffic-hotspots) | Data visualization | A map that animates between two times, settings grouped by category, a week grid and a table of the same data, and a CSV export. The library is in its `lib/` folder. | `Playground.page()` |
 | [Box Shadow](box-shadow) | A single CSS property | The least a page needs. Copy this one to start your own. | `Playground.page()` |
 
 ## Run them

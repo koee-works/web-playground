@@ -37,7 +37,9 @@
                 render may return an update function, as a preview's does.
      start(ctx) called once, after everything above exists
 
-   ctx: { values, name, items: [{ name, values }], set(id, value),
+   ctx: { values, name, items: [{ name, values }],
+          set(id, value), or set({ id: value, … }) to change several as one
+          thing to undo,
           color(value) → a CSS color ('auto' becomes the ink), api } */
 
 (function (Playground) {
@@ -236,9 +238,12 @@
     function redo() { travel(future, past); }
 
     function set(key, value) {
-      if (current().values[key] === value) return;
-      remember(state.active + '/' + key);
-      current().values[key] = value;
+      var next = {};
+      if (typeof key === 'object') next = key; else next[key] = value;
+      var keys = Object.keys(next).filter(function (k) { return current().values[k] !== next[k]; });
+      if (!keys.length) return;
+      remember(state.active + '/' + Object.keys(next).join());
+      keys.forEach(function (k) { current().values[k] = next[k]; });
       redraw();
     }
 
@@ -633,8 +638,8 @@
           close.type = 'button';
           close.title = 'Delete ' + x.name;
           close.setAttribute('aria-label', 'Delete ' + x.name);
-          close.innerHTML = '<svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true">' +
-            '<path d="M1 1l6 6M7 1L1 7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+          close.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +  // Iconoir's xmark
+            '<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
           close.addEventListener('click', function () { removeItem(i); });
           box.appendChild(close);
         }

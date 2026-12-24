@@ -98,8 +98,15 @@ test('settings survive a reload', async () => {
   const p = await open(browser, BOX);
   await p.locator('input[type=range][aria-label="Blur"]').fill('77');
   await settle(p);
+  await p.click('#dock-fold');
   await p.reload(); await settle(p);
   assert.match(await code(p), /77px/);
+  assert.equal(await p.locator('#dockbody').isVisible(), false, 'and so does a folded column');
+  // A phone has sheets, whatever the column was.
+  await p.setViewportSize({ width: 390, height: 800 });
+  await p.click('#sheetbar button >> nth=0');
+  assert.ok(await p.locator('#dockbody').isVisible());
+  assert.deepEqual(p.errors, []);
 });
 
 test('a shared link opens the same settings, and a bad one is harmless', async () => {
@@ -357,6 +364,16 @@ test('a held finger reorders tabs; a quick swipe does not', async () => {
   }
 });
 
+test('an icon can be a whole SVG file, and keeps how it says to be drawn', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }],
+    icons: { line: '<svg width="24" height="24" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\\n<path d="M9 6L15 12" stroke="currentColor"/>\\n</svg>' },
+    groups: [{ id: 'g', name: 'G', icon: 'line' }], settings: [{ id: 'a', type: 'slider', label: 'a', min: 0, max: 9, default: 1 }] }`);
+  const icon = p.locator('#dockrail [aria-label="G"] svg');
+  assert.deepEqual(await icon.evaluate(e => [e.getAttribute('viewBox'), e.getAttribute('fill'), e.getAttribute('stroke-width'),
+    e.clientWidth, e.children.length, e.querySelectorAll('svg').length]), ['0 0 24 24', 'none', '1.5', 16, 1, 0]);
+  assert.deepEqual(p.errors, []);
+});
+
 test('every icon takes its color from the theme', async () => {
   // One icon says nothing about color, as a library's might.
   const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }],
@@ -383,7 +400,7 @@ test('panel icons sit in a notch no taller than they need, or in a full strip', 
     const icons = await p.locator('#dockrail').boundingBox(), body = await p.locator('#dockbody').boundingBox();
     assert.ok(icons.x + icons.width <= body.x, 'beside the panels');
     assert.equal(icons.height === body.height, full);
-    await p.click('#dockrail button >> nth=0');
+    await p.click('#dockrail [data-pg] >> nth=0');
     assert.equal(await p.locator('.pg').first().getAttribute('data-open'), 'false', 'an icon folds its panel');
   }
 });
@@ -395,13 +412,39 @@ test('the icon notch lies over the resize handle and covers nothing else', async
   // The drawer as tall as it goes.
   const g = await box('#drawer-grip');
   await p.mouse.move(g.x + 50, g.y + 5); await p.mouse.down(); await p.mouse.move(g.x + 50, 0); await p.mouse.up();
-  const notch = await box('.dock-bar .notch'), canvas = await box('#canvas'), dock = await box('#dock');
+  const notch = await box('#dockrail'), canvas = await box('#canvas'), dock = await box('#dock');
   const grip = await box('#dock-grip'), drawer = await box('#drawer');
   assert.ok(canvas.x + canvas.width <= notch.x, 'clear of the preview');
   assert.ok(notch.y + notch.height <= drawer.y, 'clear of the drawer');
   assert.ok(Math.abs(notch.x + notch.width - dock.x) <= 1.5, 'against the panels');
   assert.ok(Math.abs(grip.x + grip.width - dock.x) <= 1, 'so is the handle');
   assert.ok(notch.x < grip.x, 'the handle runs behind it');
+});
+
+test('the column of panels folds away and leaves its icons, at any width with a column', async () => {
+  for (const side of ['', `panelIcons: 'side',`]) for (const width of [1440, 800]) {
+    const p = await made(`{ ${ABOUT}, ${PANELS} ${side} previews: [{ name: 'A', render() {} }] }`);
+    await p.setViewportSize({ width, height: 900 });
+    const box = s => p.locator(s).boundingBox(), fold = p.locator('#dock-fold');
+    const before = await box('#canvas');
+    await fold.click();
+    assert.equal(await p.locator('#dockbody').isVisible(), false);
+    const icons = await box('#dockrail'), after = await box('#canvas');
+    assert.ok(Math.abs(icons.x + icons.width - width) <= 1, 'icons at the window\'s edge');
+    assert.ok(after.width * after.height > before.width * before.height * 1.2, 'a larger preview');
+    assert.ok(after.x + after.width <= icons.x, 'clear of the icons');
+    assert.ok((await box('.stage')).height > 700, 'and its full height');
+    assert.equal(await p.locator('#dockrail [data-pg]').count(), 5);
+    assert.equal(await p.locator('#dockrail [aria-selected="true"]').count(), 0, 'none showing');
+    // An icon brings it back at its panel.
+    assert.equal(await fold.getAttribute('aria-expanded'), 'false');
+    await p.click('#dockrail [aria-label="Line"]');
+    assert.ok(await p.locator('#panel-line .pg-body').isVisible());
+    assert.deepEqual(await box('#canvas'), before);
+    await p.click('.menu button:text-is("View")'); await p.click('.menu-pop button:text-is("Settings Column")');
+    assert.equal(await fold.getAttribute('aria-expanded'), 'false', 'from the menu too');
+    assert.deepEqual(p.errors, []);
+  }
 });
 
 test('the status bar gives the preview\'s hint and the library\'s facts, not "Ready"', async () => {
@@ -423,11 +466,11 @@ test('categories keep their panels and their icons together, in one order', asyn
     : e.matches('.notch') ? [...e.children].map(b => b.getAttribute('aria-label')).join(' ')
     : e.matches('.dockrail-sep') ? '|' : e.getAttribute('aria-label') || '# ' + e.textContent));
   assert.deepEqual(await read('#dockbody > *'), ['# Layout', 'Size', 'Space', '# Color', 'Fill', 'Line', 'About']);
-  assert.deepEqual(await read('#dockrail > *'), ['Size Space', 'Fill Line', 'About'], 'a notch each');
+  assert.deepEqual(await read('#dockrail > *'), ['Settings Column', 'Size Space', 'Fill Line', 'About'], 'a notch each');
   const tops = await p.locator('#dockrail .notch').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.top, r.bottom]));
   tops.slice(1).forEach(([top], i) => assert.ok(top - tops[i][1] > 2 && top - tops[i][1] < 12, 'a small gap'));
   const side = await made(`{ ${ABOUT}, ${PANELS} panelIcons: 'side', previews: [{ name: 'A', render() {} }] }`);
-  assert.equal(await side.locator('.dockrail-sep').count(), 2);
+  assert.equal(await side.locator('.dockrail-sep').count(), 3);
   const q = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }] }`);
   assert.equal(await q.locator('.pg-cat, .dockrail-sep').count(), 0, 'nothing extra without them');
 });

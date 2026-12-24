@@ -10,6 +10,7 @@ Playground supplies the structure: settings, previews, presets, undo, saving, sh
 | --- | --- |
 | [Dither Shadow](examples/dither-shadow) | A full design tool for a [CSS shadow library](https://github.com/koee-works/dither-shadow) |
 | [Geist Pixel](examples/geist-pixel) | A font showcase: scrolling previews, presets and a glyph browser |
+| [Traffic Hotspots](examples/traffic-hotspots) | A data library: a week of Manhattan traffic delays and 311 calls, played on a map |
 | [Box Shadow](examples/box-shadow) | The smallest useful page, to copy when adding your own |
 
 [How to run them, and what to look at in each](examples/README.md).
@@ -54,7 +55,8 @@ Playground.page({
 
 Only `about.name`, one preview and `code` are required. A part you leave out is not drawn.
 
-- **Settings** can be sliders, numbers, choices, switches, colors or text. Mark one `previewOnly` when it changes what is shown but not the code. Panels that share a `category` are grouped under one heading.
+- **Settings** can be sliders, numbers, choices, switches, colors or text. Mark one `previewOnly` when it changes what is shown but not the code. Panels that share a `category` are grouped under one heading. The person can fold the whole column away; its icons stay, and any of them brings it back.
+- **Icons** are [Iconoir](https://iconoir.com) unless the library has its own, filled where there is a filled version. Paste any of its SVG files into `icons: { name: '<svg …>' }` and give a panel `icon: 'name'`. Other sets work the same way, in the theme's color when they draw with `currentColor`.
 - **Previews** are laid out as `center`, `board` (several things at their own sizes) or `page` (full width, scrolls).
 - **Presets** give each named set of values its own tab.
 - **Code** can return several snippets, such as CSS and HTML.
