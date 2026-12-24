@@ -331,10 +331,10 @@ input:focus-visible,
    outline running into that bar's border. The row it hangs in is the canvas's
    color, so the canvas seems to reach up around it, but nothing scrolls
    under it; what scrolls away fades out just below. */
-.canvas-wrap { --field: var(--page); --notch: var(--surface); --notch-r: calc(var(--radius) * 2); }
+.canvas-wrap, .dock-bar { --field: var(--page); --notch: var(--surface); --notch-r: calc(var(--radius) * 2); }
 .canvas-wrap:has(> .canvas[data-bg="ink"]) { --field: var(--ink); }
 .canvas-wrap:has(> .canvas[data-bg="mid"]) { --field: #8d8d8a; }
-.playground:has(> .tabsbar + .shell-main) .canvas-wrap { --notch: var(--bg); }
+.playground:has(> .tabsbar + .shell-main) :is(.canvas-wrap, .dock-bar) { --notch: var(--bg); }
 .canvas-bar {
   position: relative; z-index: 1; display: flex; justify-content: center; min-width: 0;
   padding: 0 calc(var(--notch-r) + var(--sp-4)); background: var(--field); transition: background-color .15s;
@@ -450,6 +450,15 @@ input:focus-visible,
 .dockrail button[aria-selected="true"] {
   background: var(--sunken); color: var(--ink); border-color: var(--line-soft);
 }
+/* The icons in a notch over the panels instead, so the panels get the strip's
+   width back. */
+.dock[data-icons="top"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.dock-bar {
+  display: flex; justify-content: center; min-width: 0;
+  padding: 0 calc(var(--notch-r) + var(--sp-4)) var(--sp-7);
+  background: var(--field); border-bottom: 1px solid var(--line-soft);
+}
+.dock-bar .dockrail { flex-direction: row; width: auto; padding: 0; border: 0; gap: var(--sp-4); }
 .dockbody { overflow-y: auto; min-height: 0; }
 .pg { border-bottom: 1px solid var(--line-soft); }
 .pg-head {
@@ -563,7 +572,7 @@ input:focus-visible,
   .playground[data-sheet=""] .dock,
   .playground[data-sheet="drawer"] .dock { display: none; }
   .dock { grid-template-columns: minmax(0, 1fr); grid-column: auto; }
-  .dockrail, .dock-grip, .drawer-grip, .pg-grip { display: none; }
+  .dockrail, .dock-bar, .dock-grip, .drawer-grip, .pg-grip { display: none; }
   .pg { display: none; border-bottom: 0; }
   .pg[data-sheet-on] { display: block; }
   .pg[data-sheet-on] .pg-body { display: block; height: auto; overflow: visible; }

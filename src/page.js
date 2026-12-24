@@ -7,6 +7,7 @@
 
      id         used for storage; keep it stable
      style, icons, iconGrid, pairings, accent     as in Playground.mount()
+     panelIcons 'top' (default) or 'side', as in Playground.mount()
      about      { name, summary, install, note, license,
                   links: [{ label, url }] }
      groups     [{ id, name, note, icon, short }] the panels settings go in
@@ -387,6 +388,7 @@
       badge: (about.install ? '<button class="btn" id="pg-install" type="button">Install</button>' : '') +
              '<button class="btn" id="pg-share" type="button">Share Link</button>',
       tabs: !!def.presets,
+      panelIcons: def.panelIcons || 'top',
       controlbar: def.presets || bar.length
         ? (def.presets
             ? '<label class="cb-lbl" for="pg-item-name">' + Noun + '</label>' +

@@ -367,3 +367,14 @@ test('every icon takes its color from the theme', async () => {
     assert.deepEqual(wrong, []);
   }
 });
+
+test('panel icons sit above the panels, or beside them', async () => {
+  for (const [where, side] of [['', false], [`panelIcons: 'side',`, true]]) {
+    const p = await made(`{ ${ABOUT}, ${where} previews: [{ name: 'A', render() {} }] }`);
+    const icons = await p.locator('#dockrail').boundingBox(), body = await p.locator('#dockbody').boundingBox();
+    assert.equal(icons.x + icons.width <= body.x, side);
+    assert.equal(icons.y + icons.height <= body.y, !side);
+    await p.click('#dockrail button');
+    assert.equal(await p.locator('.pg').getAttribute('data-open'), 'false', 'an icon folds its panel');
+  }
+});

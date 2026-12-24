@@ -35,6 +35,8 @@
      drawer      { title, head, body, open, icon, short } the output drawer
      panels      [{ id, icon, name, short, note, noteId, html }] dock groups;
                  `short` labels the panel's tab on a phone
+     panelIcons  where the icons that fold the panels sit: 'side', a strip
+                 down the dock (default), or 'top', a notch above it
      status      html for the status bar, after the ready light
      start(api)  called once, with everything above in the document
      onPairing(pairing, api)  called after the person picks a pairing
@@ -102,6 +104,7 @@
     };
     var canvasOpts = tool.canvas || {};
     var drawerOpts = tool.drawer || null;
+    var iconsOnTop = tool.panelIcons === 'top';
     var panels = tool.panels || [];
     var pairings = (tool.pairings || PAIRINGS).map(function (p) {
       return typeof p === 'string'
@@ -236,8 +239,10 @@
         '</div>' +
         (panels.length
           ? '<button class="dock-grip" id="dock-grip" aria-label="Resize the panel dock" title="Drag to resize, double-click to reset"></button>' +
-            '<div class="dock" id="dock">' +
+            '<div class="dock" id="dock" data-icons="' + (iconsOnTop ? 'top' : 'side') + '">' +
+              (iconsOnTop ? '<div class="dock-bar"><div class="notch">' : '') +
               '<div class="dockrail" id="dockrail" role="tablist" aria-label="Panel groups"></div>' +
+              (iconsOnTop ? '</div></div>' : '') +
               '<div class="dockbody" id="dockbody">' + groups + '</div>' +
             '</div>'
           : '') +
