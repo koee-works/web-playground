@@ -1,6 +1,6 @@
 # Web Playground
 
-A front end for trying out web libraries. Someone opens a library's page, adjusts its settings, sees the result and copies the code.
+**Playground turns a library into something you can try.** Describe your library's settings and previews, and Playground gives you an interactive page where people can explore it, adjust it and take the result with them.
 
 Playground supplies the structure: settings, previews, presets, undo, saving, share links, the code drawer and the phone layout. Each library has its own page, which says what goes in them. It is plain JavaScript and CSS with no build step and no dependencies.
 
