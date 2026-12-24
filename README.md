@@ -1,0 +1,79 @@
+# Web Playground
+
+A front end for trying out web libraries. Someone opens a library's page, adjusts its settings, sees the result and copies the code.
+
+Playground supplies the structure: settings, previews, presets, undo, saving, share links, the code drawer and the phone layout. Each library has its own page, which says what goes in them. It is plain JavaScript and CSS with no build step and no dependencies.
+
+## Pages
+
+| Page | Shows |
+| --- | --- |
+| [`examples/box-shadow.html`](examples/box-shadow.html) | The smallest useful page. Start by copying this one. |
+| [`pages/dither-shadow`](pages/dither-shadow) | The Studio for [Dither Shadow](https://github.com/koee-works/dither-shadow). |
+
+The box-shadow page opens straight from disk. The Studio needs `npm install` first, because it loads the library from `node_modules`.
+
+## Add a library
+
+Make a folder in `pages/`, load the three scripts and the stylesheet, and describe the page:
+
+```html
+<link rel="stylesheet" href="../../src/playground.css">
+<script src="../../src/playground.js"></script>
+<script src="../../src/settings.js"></script>
+<script src="../../src/page.js"></script>
+<script>
+Playground.page({
+  id: 'my-library',
+  about: { name: 'My library', summary: 'What it does.', install: 'npm install my-library' },
+  settings: [
+    { id: 'size', type: 'slider', label: 'Size', min: 1, max: 20, unit: 'px', default: 4 }
+  ],
+  previews: [{ name: 'Card', render: function (el) {
+    var card = document.createElement('div');
+    el.appendChild(card);
+    return function (ctx) { card.style.padding = ctx.values.size + 'px'; };
+  } }],
+  code: function (v) {
+    return [{ name: 'CSS', text: '.card { padding: ' + v.size + 'px; }' }];
+  }
+});
+</script>
+```
+
+Only `about.name`, one preview and `code` are required. A part you leave out is not drawn.
+
+- **Settings** can be sliders, numbers, choices, switches, colors or text. Mark one `previewOnly` when it changes what is shown but not the code.
+- **Previews** are laid out as `center`, `board` (several things at their own sizes) or `page` (full width, scrolls).
+- **Presets** give each named set of values its own tab.
+- **Code** can return several snippets, such as CSS and HTML.
+
+Every option is listed at the top of [`src/page.js`](src/page.js) and [`src/settings.js`](src/settings.js).
+
+### When a description isn't enough
+
+`Playground.mount()` in [`src/playground.js`](src/playground.js) is the layer underneath. It draws the frame and leaves its contents to you. The Dither Shadow Studio uses it with `Playground.settings()`, because it edits hover and focus states and works out which CSS to ship.
+
+## Styles
+
+The default look uses system fonts. `style: 'pixel'` with [`src/styles/pixel.css`](src/styles/pixel.css) gives the pixel look the Studio uses. A style only sets CSS custom properties, so a new one is a copy of that file with other values.
+
+## Bundle a page
+
+```sh
+npm run bundle -- pages/dither-shadow
+```
+
+This writes `out/dither-shadow/`, one HTML file with its fonts beside it, ready to host anywhere.
+
+## Test
+
+```sh
+npm install
+npx playwright install chromium
+npm test
+```
+
+## License
+
+[MIT](LICENSE). Icons and fonts have their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

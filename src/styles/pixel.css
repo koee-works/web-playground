@@ -1,0 +1,75 @@
+/* Pixel — a Playground style for renderers that work in whole pixels.
+
+   Bitcount for headings, Geist Pixel for everything else, square corners
+   throughout, uppercase tracked labels and whole-pixel type steps. Its two
+   type variants come from the variable build of Geist Pixel, whose ELSH
+   axis (0–100) changes the shape of each pixel: 56 reads lighter for
+   supporting text, 85 for code.
+
+   Use it with Playground.mount({ style: 'pixel' }) and this file linked
+   after playground.css. It only sets tokens; the rules are Playground's. */
+
+@font-face {
+  font-family: "Bitcount";
+  src: url("../fonts/bitcount-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Geist Pixel standard, as shipped. */
+@font-face {
+  font-family: "Geist Pixel";
+  src: url("../fonts/geist-pixel-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* The variable build of the same face. Its ELSH axis (0–100) changes the
+   element shape of each pixel; 0 is the standard square. Used only for the
+   two variants below, selected with font-variation-settings. */
+@font-face {
+  font-family: "Geist Pixel Shape";
+  src: url("../fonts/geist-pixel-elsh.woff2") format("woff2-variations");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-style="pixel"] {
+  --display: "Bitcount", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --body: "Geist Pixel", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --light: "Geist Pixel Shape", "Geist Pixel", ui-monospace, monospace;
+  --light-axes: "ELSH" 56;
+  --code: "Geist Pixel Shape", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --code-axes: "ELSH" 85;
+  --display-weight: 400;
+  --display-tracking: 0.01em;
+  --strong-weight: 400;
+
+  --fs-2xs: 9px;
+  --fs-xs: 10px;
+  --fs-note: 10.5px;
+  --fs-sm: 11px;
+  --fs-code: 11.5px;
+  --fs-md: 12px;
+  --fs-lg: 13px;
+  --lh-body: 1.65;
+
+  --caps-case: uppercase;
+  --caps-tracking: .1em;
+  --caps-tracking-tight: .08em;
+  --caps-weight: 400;
+
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-lg: 0;
+  --radius-thumb: 0;
+  --radius-track: 0;
+
+  --ring-w: 2px;
+  --ring-offset: 2px;
+
+  /* Whole pixels at the reference density, so cells and type stay sharp. */
+  --density: 1;
+}
+

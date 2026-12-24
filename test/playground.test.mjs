@@ -1,0 +1,214 @@
+/* Playground itself, checked on examples and small pages made here, so
+   nothing in this file depends on a real library. */
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium, ROOT, url, open, settle, code } from './util.mjs';
+
+let browser;
+before(async () => { browser = await chromium.launch(); });
+after(() => browser.close());
+
+const BOX = 'examples/box-shadow.html';
+
+/** The example's page with another definition mounted in it. */
+async function made(def, opts) {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, ...opts });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', e => page.errors.push(e.message));
+  const src = f => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
+  await page.goto(url(BOX));
+  await page.setContent(`<!DOCTYPE html><html><head><style>${src('playground.css')}</style></head><body></body></html>`);
+  for (const f of ['playground.js', 'settings.js', 'page.js']) await page.addScriptTag({ content: src(f) });
+  await page.evaluate(d => { localStorage.clear(); (0, eval)(`Playground.page(${d})`); }, def);
+  await settle(page);
+  return page;
+}
+const ABOUT = `about: { name: 'Thing' }, code: v => [{ name: 'CSS', text: JSON.stringify(v) }]`;
+
+test('the source names no library', () => {
+  for (const f of ['playground.js', 'settings.js', 'page.js', 'playground.css']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'), /dither|geist|glyph|--ds-/i, f);
+  }
+});
+
+test('parts a page does not use are not drawn', async () => {
+  const p = await open(browser, BOX);
+  assert.equal(await p.locator('#controlbar').count(), 0);
+  assert.equal(await p.locator('.tabsbar').count(), 0);
+  assert.equal(await p.locator('#pg-views').count(), 0, 'one preview needs no switcher');
+  assert.equal(await p.locator('#pg-snips').isVisible(), false, 'one snippet needs no tabs');
+  assert.equal(await p.locator('#rail').isVisible(), true, 'a centered preview has surface and scale');
+
+  const q = await made(`{ ${ABOUT}, previews: [{ name: 'A', surfaces: false, zoom: false, render() {} }] }`);
+  assert.equal(await q.locator('#rail').isVisible(), false, 'an empty rail leaves');
+  assert.equal(Math.round((await q.locator('.stage').boundingBox()).x), 0, 'the canvas takes its room');
+  assert.deepEqual(q.errors, []);
+});
+
+test('a slider, its field and the code agree', async () => {
+  const p = await open(browser, BOX);
+  await p.locator('input[type=range][aria-label="Offset"]').fill('30');
+  await settle(p);
+  assert.equal(await p.locator('.num[aria-label="Offset"]').inputValue(), '30');
+  assert.match(await code(p), /0 30px 30px/);
+  await p.locator('.num[aria-label="Offset"]').fill('9999');
+  await settle(p);
+  assert.match(await code(p), /0 30px/, 'out of range is not taken while typing');
+  await p.locator('.num[aria-label="Offset"]').blur();
+  await settle(p);
+  assert.match(await code(p), /0 60px/, 'and is clamped once left');
+});
+
+test('a preview-only setting changes the preview and never reaches the code', async () => {
+  const p = await open(browser, BOX);
+  const was = await code(p);
+  await p.locator('input[type=range][aria-label="Preview corners"]').fill('20');
+  await settle(p);
+  assert.equal(await p.locator('.demo').evaluate(e => e.style.borderRadius), '20px');
+  assert.equal(await code(p), was);
+  const q = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }], presets: { items: [{ name: 'x' }] },
+    settings: [{ id: 'a', type: 'switch', label: 'a', default: true },
+               { id: 'b', type: 'text', label: 'b', default: 'secret', previewOnly: true }],
+    code: (v, c) => [{ name: 'x', text: JSON.stringify([v, c.values, c.items]) }] }`);
+  assert.doesNotMatch(await code(q), /secret|"b"/);
+});
+
+test('undo and redo; one drag is one step; reset is undoable', async () => {
+  const p = await open(browser, BOX);
+  const start = await code(p);
+  const r = p.locator('input[type=range][aria-label="Offset"]');
+  for (const v of ['20', '25', '40']) await r.fill(v);
+  await settle(p);
+  const moved = await code(p);
+  await p.keyboard.press('Control+z'); await settle(p);
+  assert.equal(await code(p), start);
+  await p.keyboard.press('Control+Shift+z'); await settle(p);
+  assert.equal(await code(p), moved);
+  await p.click('[data-reset]'); await settle(p);
+  assert.equal(await code(p), start);
+  assert.equal(await p.locator('[data-reset]').isDisabled(), true);
+  await r.focus(); await p.keyboard.press('Control+z'); await settle(p);
+  assert.equal(await code(p), moved);
+});
+
+test('settings survive a reload', async () => {
+  const p = await open(browser, BOX);
+  await p.locator('input[type=range][aria-label="Blur"]').fill('77');
+  await settle(p);
+  await p.reload(); await settle(p);
+  assert.match(await code(p), /77px/);
+});
+
+test('a shared link opens the same settings, and a bad one is harmless', async () => {
+  const p = await open(browser, BOX);
+  await p.locator('input[type=range][aria-label="Blur"]').fill('55');
+  await settle(p);
+  await p.click('#pg-share');
+  const link = await p.evaluate(() => navigator.clipboard.readText());
+  const hash = new URL(link).hash;
+  assert.match(hash, /^#[A-Za-z0-9-]+$/, 'only characters a hosted page may carry');
+  const q = await open(browser, BOX, { hash });
+  assert.match(await code(q), /55px/);
+
+  const hex = o => '#s-' + Buffer.from(JSON.stringify(o)).toString('hex');
+  for (const bad of ['#s-zz', '#s-7b', hex(null), hex({ v: { blur: 'x', y: 1e9, color: 'red;}' } })]) {
+    const b = await open(browser, BOX, { hash: bad });
+    assert.deepEqual(b.errors, [], bad);
+    assert.match(await code(b), /0 (12|60)px 30px #777777/, bad);
+  }
+});
+
+test('presets: add, rename, delete, undo, save and load', async () => {
+  const p = await made(`{ ${ABOUT}, id: 'thing', previews: [{ name: 'A', render() {} }],
+    settings: [{ id: 'a', type: 'slider', label: 'a', min: 0, max: 9, default: 1 }],
+    presets: { noun: 'look', items: [{ name: 'One', values: { a: 2 } }, { name: 'Two', values: { a: 3 } }] } }`,
+    { acceptDownloads: true });
+  const names = () => p.locator('.tab').allTextContents();
+  assert.deepEqual(await names(), ['One', 'Two']);
+  await p.click('.tab-add'); await settle(p);
+  assert.deepEqual(await names(), ['One', 'One 2', 'Two']);
+  await p.fill('#pg-item-name', '<b>Mine</b>'); await settle(p);
+  assert.deepEqual(await names(), ['One', '<b>Mine</b>', 'Two'], 'a name is text');
+
+  const menu = async (m, label) => {
+    await p.click(`#menus .menu > button:text-is("${m}")`);
+    await p.click(`.menu[data-open] [role=menuitem]:has-text("${label}")`);
+    await settle(p);
+  };
+  const [file] = await Promise.all([p.waitForEvent('download'), menu('File', 'Save looks')]);
+  const saved = await file.path();
+  await menu('File', 'Delete look');
+  assert.deepEqual(await names(), ['One', 'Two']);
+  await menu('Edit', 'Undo');
+  assert.equal((await names()).length, 3);
+  await menu('Edit', 'Redo');
+  await p.setInputFiles('#pg-file', saved);
+  await p.waitForFunction(() => document.querySelectorAll('.tab').length === 3);
+  await p.setInputFiles('#pg-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('[1]') });
+  await p.waitForFunction(() => /no Thing looks/.test(document.querySelector('#toast').textContent));
+  assert.equal((await names()).length, 3, 'a wrong file changes nothing');
+  assert.deepEqual(p.errors, []);
+});
+
+test('every setting type works, and `when` hides a row', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }], settings: [
+    { id: 'menu', type: 'choice', label: 'menu', default: 1, options: [{ value: 1, label: 'one' }, { value: 2, label: 'two' }] },
+    { id: 'seg', type: 'choice', as: 'segment', label: 'seg', default: 'a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }] },
+    { id: 'n', type: 'number', label: 'n', min: 0, max: 5, default: 1, when: v => v.seg === 'b' },
+    { id: 'on', type: 'switch', label: 'on', default: false },
+    { id: 'c', type: 'color', label: 'c', auto: 'theme', default: 'auto' },
+    { id: 't', type: 'text', rows: 3, label: 't', default: '' },
+    { id: 's', type: 'slider', label: 's', min: 0, max: 100, default: 0, stops: [{ value: 40, label: 'Forty' }] } ] }`);
+  const row = id => p.locator(`[data-setting="${id}"]`);
+  assert.equal(await row('n').isVisible(), false);
+  await row('menu').locator('select').selectOption({ label: 'two' });
+  await row('seg').getByText('B', { exact: true }).click();
+  await settle(p);
+  assert.equal(await row('n').isVisible(), true);
+  await row('on').locator('input').check();
+  await row('c').getByText('custom').click(); await settle(p);
+  await row('t').locator('textarea').fill('hi');
+  await row('s').getByText('Forty').click();
+  await settle(p);
+  const v = JSON.parse(await code(p));
+  assert.deepEqual({ ...v, c: /^#/.test(v.c) }, { menu: 2, seg: 'b', n: 1, on: true, c: true, t: 'hi', s: 40 });
+});
+
+test('a tall preview scrolls inside the canvas', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [
+    { name: 'Tall', layout: 'page', render(el) { el.style.height = '5000px'; } },
+    { name: 'Board', layout: 'board', render(el) { el.textContent = 'b'; } }] }`);
+  const bottom = await p.locator('.statusbar').evaluate(e => e.getBoundingClientRect().bottom);
+  assert.equal(Math.round(bottom), 800, 'the status bar stays in the window');
+  assert.ok(await p.locator('#canvas').evaluate(e => e.scrollHeight > e.clientHeight));
+  assert.equal(await p.locator('#rail').isVisible(), false);
+  await p.click('[data-view="board"]'); await settle(p);
+  assert.equal(await p.locator('#bg-seg').isVisible(), true);
+  assert.equal(await p.locator('#zoom-seg').isVisible(), false);
+});
+
+test('a page can bring its own pairings and accent', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }], accent: { light: '#aa0000', dark: '#ffaaaa' },
+    pairings: ['paper', { id: 'night', name: 'Night', page: '#000011', panel: '#111122', well: '#000000', ink: '#ffffff' }] }`);
+  assert.equal(await p.locator('.sw').count(), 2);
+  const accent = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
+  assert.equal(await accent(), '#aa0000');
+  await p.click('.sw[data-id="night"]');
+  assert.equal(await accent(), '#ffaaaa');
+});
+
+for (const file of [BOX]) {
+  test('phone: panels and code open as sheets, nothing hangs off the side', async () => {
+    const p = await open(browser, file, { width: 390, height: 844 });
+    for (const s of await p.locator('#sheetbar button').all()) {
+      await s.click();
+      assert.equal(await s.getAttribute('aria-pressed'), 'true');
+    }
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.equal(await p.locator('#pg-copy').isVisible(), true);
+    assert.deepEqual(p.errors, []);
+  });
+}
