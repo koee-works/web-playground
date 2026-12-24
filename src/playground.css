@@ -656,8 +656,13 @@ input:focus-visible,
   display: flex; gap: var(--sp-4); align-items: center;
   min-width: 0; overflow-x: auto;
   scrollbar-width: thin;
-  /* The row scrolls; without this nothing says so once it overflows. */
-  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  /* An end fades only while there are more tabs past it. */
+  --fade-l: 0px; --fade-r: 0px;
+}
+.tabs[data-more-left] { --fade-l: 24px; }
+.tabs[data-more-right] { --fade-r: 24px; }
+.tabs:is([data-more-left], [data-more-right]) {
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
 }
 .tab {
   flex: 0 0 auto;

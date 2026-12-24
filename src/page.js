@@ -512,7 +512,16 @@
         var box = api.root.querySelector('[data-custom="' + p.id + '"]');
         custom.push({ def: p, el: box, update: null, built: false });
       });
-      if (def.presets) sortable(api.byId('tabs'), moveItem);
+      if (def.presets) {
+        sortable(api.byId('tabs'), moveItem);
+        // Beside the tabs, not among them, so it stays put when they scroll.
+        var add = make('button', 'tab-add', '+');
+        add.type = 'button';
+        add.title = 'New ' + Noun;
+        add.setAttribute('aria-label', 'New ' + noun);
+        add.addEventListener('click', duplicate);
+        api.byId('tabs').parentNode.appendChild(add);
+      }
       api.byId('pg-facts').textContent = (def.facts || []).join(' \u00b7 ');
       if (def.start) def.start(ctx());
       show(view);
@@ -593,6 +602,7 @@
       });
     }
 
+    var front = null;             // the preset whose tab was last in front
     function drawTabs() {
       var name = api.byId('pg-item-name');
       if (document.activeElement !== name) name.value = current().name;
@@ -630,13 +640,15 @@
         }
         if (hadFocus && x === (focusOn || current())) b.focus();
       });
-      var add = make('button', 'tab-add', '+');
-      add.type = 'button';
-      add.title = 'New ' + Noun;
-      add.setAttribute('aria-label', 'New ' + noun);
-      add.addEventListener('click', duplicate);
-      tabs.appendChild(add);
       tabs.scrollLeft = scrolled;
+      // A tab that has just come to the front is brought into view.
+      if (current() !== front) {
+        front = current();
+        var on = tabs.children[state.active];
+        var over = on.getBoundingClientRect(), row = tabs.getBoundingClientRect();
+        if (over.left < row.left + 24) tabs.scrollLeft += over.left - row.left - 24;
+        else if (over.right > row.right - 24) tabs.scrollLeft += over.right - row.right + 24;
+      }
       focusOn = null;
     }
 

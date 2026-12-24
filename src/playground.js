@@ -524,6 +524,18 @@
         breaks + ' * (5px + var(--sp-4)) + 2 * var(--sp-5))');
     }
 
+    if (tool.tabs) {
+      var tabRow = byId('tabs');
+      var markMore = function () {
+        var left = tabRow.scrollLeft, past = tabRow.scrollWidth - tabRow.clientWidth - left;
+        tabRow.toggleAttribute('data-more-left', left > 1);
+        tabRow.toggleAttribute('data-more-right', past > 1);
+      };
+      tabRow.addEventListener('scroll', markMore, { passive: true });
+      new ResizeObserver(markMore).observe(tabRow);
+      new MutationObserver(markMore).observe(tabRow, { childList: true, subtree: true, characterData: true });
+    }
+
     /* Sizes the person has set by dragging. Kept apart from the tool's own
        data: this is how the window is arranged, not what it shows. */
     var shell = { dockW: 0, pgH: {} };

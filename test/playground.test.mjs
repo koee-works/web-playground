@@ -417,3 +417,21 @@ test('categories keep their panels and their icons together, in one order', asyn
   const q = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }] }`);
   assert.equal(await q.locator('.pg-cat, .dockrail-sep').count(), 0, 'nothing extra without them');
 });
+
+test('tabs fade only at an end with more past it, and the + is never covered', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }],
+    presets: { items: [{ name: 'One' }, { name: 'Two' }] } }`);
+  const look = () => p.evaluate(() => {
+    const t = document.querySelector('#tabs'), a = document.querySelector('.tab-add').getBoundingClientRect();
+    const on = t.querySelector('[aria-selected="true"]').getBoundingClientRect(), r = t.getBoundingClientRect();
+    return { left: t.hasAttribute('data-more-left'), right: t.hasAttribute('data-more-right'),
+      mask: getComputedStyle(t).maskImage !== 'none',
+      add: a.left >= r.right && a.right <= innerWidth, on: on.left >= r.left && on.right <= r.right };
+  });
+  assert.deepEqual(await look(), { left: false, right: false, mask: false, add: true, on: true });
+  for (let i = 0; i < 20; i++) { await p.click('.tab-add'); await settle(p); }
+  assert.deepEqual(await look(), { left: true, right: true, mask: true, add: true, on: true });
+  await p.evaluate(() => { document.querySelector('#tabs').scrollLeft = 1e5; }); await settle(p);
+  const end = await look();
+  assert.ok(end.left && !end.right && end.add);
+});
