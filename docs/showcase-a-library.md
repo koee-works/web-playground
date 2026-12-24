@@ -192,19 +192,19 @@ If the page needs settings in several panels, use `groups`, each with an icon.
 
 ### Icons
 
-**Use [Iconoir](https://iconoir.com) for every icon, unless the person or the library specifies another set.** Don't draw your own. Dither Shadow is an exception with its own icons, so don't copy them from there.
+**Use [Iconoir](https://iconoir.com) for every icon, unless the person or the library specifies another set.** Use the solid version where there is one, and the regular version otherwise. Don't draw your own. Dither Shadow is an exception with its own icons, so don't copy them from there.
 
-The `iconoir` package on npm has each icon as `icons/regular/<name>.svg`. Install it in `$LIB`, copy what is inside the `<svg>` tag, and wrap it in a `<g>`:
+The `iconoir` package on npm has the solid icons as `icons/solid/<name>.svg` and all of them as `icons/regular/<name>.svg`. Only about one in five has a solid version, so when several icons would suit a panel, pick one that does. Install the package in `$LIB`, copy what is inside the `<svg>` tag, and wrap it in a `<g>`:
 
 ```js
 icons: {
-  size: '<g fill="none" stroke-width="1.5"><path d="…" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></g>'
+  size: '<g fill="none" stroke-width="1.5"><path d="…" fill="currentColor"/></g>'
 },
 iconGrid: { size: 24 },
 groups: [{ id: 'size', name: 'Size', icon: 'size' }],
 ```
 
-The `<g>` replaces attributes that were on the `<svg>` tag. Without it the icons are filled in. `iconGrid` is needed because Iconoir is drawn on 24 units and Playground assumes 32. Iconoir's license is MIT, so add a row for the page to `THIRD-PARTY-NOTICES.md`, or for another set, follow its license.
+The `<g>` replaces attributes that were on the `<svg>` tag. Without it, regular icons turn into blobs and some solid ones lose detail. A few solid icons, such as `planet`, have details in `white`, which don't follow the theme. Use the regular version of those. `iconGrid` is needed because Iconoir is drawn on 24 units and Playground assumes 32. Iconoir's license is MIT, so add a row for the page to `THIRD-PARTY-NOTICES.md`, or for another set, follow its license.
 
 ### Pages that don't fit
 
