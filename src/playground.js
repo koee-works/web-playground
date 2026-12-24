@@ -153,16 +153,16 @@
     if (tool.rail) rail += tool.rail;
     if (canvasOpts.surfaces !== false) {
       rail += (rail ? '<div class="rail-sep" id="bg-sep"></div>' : '') +
-        '<div class="rail-head" id="bg-head">surface</div>' +
+        '<div class="rail-head" id="bg-head">Surface</div>' +
         '<div class="rail-seg" id="bg-seg">' +
-          '<button data-bg="paper" aria-pressed="true">paper</button>' +
-          '<button data-bg="mid">mid</button>' +
-          '<button data-bg="ink">ink</button>' +
+          '<button data-bg="paper" aria-pressed="true">Paper</button>' +
+          '<button data-bg="mid">Mid</button>' +
+          '<button data-bg="ink">Ink</button>' +
         '</div>';
     }
     if (canvasOpts.zoom !== false) {
       rail += (rail ? '<div class="rail-sep" id="zoom-sep"></div>' : '') +
-        '<div class="rail-head" id="zoom-head">scale</div>' +
+        '<div class="rail-head" id="zoom-head">Scale</div>' +
         '<div class="rail-seg" id="zoom-seg">' +
           '<button data-zoom="1" aria-pressed="true">1&times;</button>' +
           '<button data-zoom="2">2&times;</button>' +

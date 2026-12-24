@@ -65,7 +65,7 @@ test('a slider, its field and the code agree', async () => {
 test('a preview-only setting changes the preview and never reaches the code', async () => {
   const p = await open(browser, BOX);
   const was = await code(p);
-  await p.locator('input[type=range][aria-label="Preview corners"]').fill('20');
+  await p.locator('input[type=range][aria-label="Preview Corners"]').fill('20');
   await settle(p);
   assert.equal(await p.locator('.demo').evaluate(e => e.style.borderRadius), '20px');
   assert.equal(await code(p), was);
@@ -138,9 +138,9 @@ test('presets: add, rename, delete, undo, save and load', async () => {
     await p.click(`.menu[data-open] [role=menuitem]:has-text("${label}")`);
     await settle(p);
   };
-  const [file] = await Promise.all([p.waitForEvent('download'), menu('File', 'Save looks')]);
+  const [file] = await Promise.all([p.waitForEvent('download'), menu('File', 'Save Looks')]);
   const saved = await file.path();
-  await menu('File', 'Delete look');
+  await menu('File', 'Delete Look');
   assert.deepEqual(await names(), ['One', 'Two']);
   await menu('Edit', 'Undo');
   assert.equal((await names()).length, 3);
@@ -323,7 +323,7 @@ test('tabs can be reordered by dragging, with the keyboard and from the menu', a
     await p.click(`.menu[data-open] [role=menuitem]:has-text("${label}")`);
     await settle(p);
   };
-  await menu('File', 'Move style left');
+  await menu('File', 'Move Style Left');
   assert.equal(await names(), 'Four Three Two One');
   await menu('Edit', 'Undo');
   assert.equal(await names(), 'Four Three One Two');

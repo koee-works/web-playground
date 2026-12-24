@@ -56,6 +56,7 @@ html[data-style="pixel"] {
   --lh-body: 1.65;
 
   --caps-case: uppercase;
+  --choice-case: lowercase;
   --caps-tracking: .1em;
   --caps-tracking-tight: .08em;
   --caps-weight: 400;

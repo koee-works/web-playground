@@ -14,6 +14,7 @@
      min, max, step, unit, stops      slider and number. `stops` is a list
                                       of { value, label } shortcuts.
      options   [{ value, label }], as: 'menu' | 'segment'         choice
+     own       label for "a color of its own". Default: Custom         color
      auto      label for "no color of its own"; the value is then 'auto'.
                shown() gives the color it resolves to, and custom() the one
                to start from when the person switches to their own      color
@@ -161,7 +162,7 @@
       if (d.auto) {
         var seg = el('div', 'seg');
         autoBtn = el('button', '', d.auto);
-        ownBtn = el('button', '', 'custom');
+        ownBtn = el('button', '', d.own || 'Custom');
         autoBtn.type = ownBtn.type = 'button';
         autoBtn.addEventListener('click', function () { model.set(d.id, 'auto'); });
         ownBtn.addEventListener('click', function () {

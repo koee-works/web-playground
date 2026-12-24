@@ -593,7 +593,7 @@
       { type: 'slider', group: 'elevation', id: 'spread',   label: '--ds-spread',   name: 'Spread',            min: -40, max: 40,  step: 1,    unit: 'px' },
       { type: 'slider', group: 'elevation', id: 'strength', label: '--ds-strength', name: 'Strength',          min: 0,   max: 1,   step: 0.01, unit: ''   },
       { type: 'color', group: 'character', id: 'color', label: 'Color', name: 'Custom shadow colour',
-        inputId: 'color', auto: 'follow theme',
+        inputId: 'color', auto: 'follow theme', own: 'custom',
         shown: function () { return api.pairing().ink; },
         custom: function () { return editTarget().color; } }
     ];

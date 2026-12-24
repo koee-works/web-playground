@@ -38,6 +38,8 @@
 (function (Playground) {
   'use strict';
 
+  // Labels capitalize each word; sentences are written as sentences.
+
   var LINK = 's-';              // marks a shared link's hash
 
   function copyOf(o) { return JSON.parse(JSON.stringify(o)); }
@@ -383,11 +385,11 @@
       storage: { pairing: 'playground/' + id + '/pairing', shell: 'playground/' + id + '/shell',
                  drawer: 'playground/' + id + '/drawer-h' },
       badge: (about.install ? '<button class="btn" id="pg-install" type="button">Install</button>' : '') +
-             '<button class="btn" id="pg-share" type="button">Share link</button>',
+             '<button class="btn" id="pg-share" type="button">Share Link</button>',
       tabs: !!def.presets,
       controlbar: def.presets || bar.length
         ? (def.presets
-            ? '<label class="cb-lbl" for="pg-item-name">' + noun + '</label>' +
+            ? '<label class="cb-lbl" for="pg-item-name">' + Noun + '</label>' +
               '<input class="text cb-item" id="pg-item-name" maxlength="60" autocomplete="off">' : '') +
           (def.presets && bar.length ? '<span class="cb-sep"></span>' : '') +
           (bar.length ? '<div id="pg-bar" style="display:contents"></div>' : '')
@@ -401,7 +403,7 @@
           '<span class="meta" id="pg-size"></span><span class="cb-spacer"></span>' +
           '<div class="btn-row">' +
             '<button class="btn" id="pg-download" type="button">Download</button>' +
-            '<button class="btn btn--primary" id="pg-copy" type="button">Copy code</button>' +
+            '<button class="btn btn--primary" id="pg-copy" type="button">Copy Code</button>' +
           '</div>',
         body: '<pre class="out" id="pg-out" tabindex="0" aria-label="Code"></pre>' +
               '<input type="file" id="pg-file" accept="application/json,.json" hidden>'
@@ -618,7 +620,7 @@
       });
       var add = make('button', 'tab-add', '+');
       add.type = 'button';
-      add.title = 'New ' + noun;
+      add.title = 'New ' + Noun;
       add.setAttribute('aria-label', 'New ' + noun);
       add.addEventListener('click', duplicate);
       tabs.appendChild(add);
@@ -664,27 +666,27 @@
       var file = [];
       if (def.presets) {
         file.push(
-          { label: 'Duplicate ' + noun, run: duplicate },
-          { label: 'Delete ' + noun, run: function () { removeItem(state.active); }, off: function () { return state.items.length < 2; } },
-          { label: 'Move ' + noun + ' left', run: function () { moveItem(state.active, state.active - 1); },
+          { label: 'Duplicate ' + Noun, run: duplicate },
+          { label: 'Delete ' + Noun, run: function () { removeItem(state.active); }, off: function () { return state.items.length < 2; } },
+          { label: 'Move ' + Noun + ' Left', run: function () { moveItem(state.active, state.active - 1); },
             off: function () { return state.active === 0; } },
-          { label: 'Move ' + noun + ' right', run: function () { moveItem(state.active, state.active + 1); },
+          { label: 'Move ' + Noun + ' Right', run: function () { moveItem(state.active, state.active + 1); },
             off: function () { return state.active === state.items.length - 1; } },
           null);
       }
       file.push(
-        { label: 'Load ' + noun + 's\u2026', run: click('pg-file') },
-        { label: 'Save ' + noun + 's', run: saveFile },
+        { label: 'Load ' + Noun + 's\u2026', run: click('pg-file') },
+        { label: 'Save ' + Noun + 's', run: saveFile },
         null,
-        { label: 'Copy code', run: click('pg-copy') },
-        { label: 'Share link', run: share });
+        { label: 'Copy Code', run: click('pg-copy') },
+        { label: 'Share Link', run: share });
       return [
         { name: 'File', items: file },
         { name: 'Edit', items: [
           { label: 'Undo', run: undo, off: function () { return !past.length; } },
           { label: 'Redo', run: redo, off: function () { return !future.length; } },
           null,
-          { label: 'Reset ' + (def.presets ? 'this ' + noun : 'settings'),
+          { label: 'Reset ' + (def.presets ? 'This ' + Noun : 'Settings'),
             run: function () { reset(); }, off: function () { return !changedIn(); } }
         ] },
         { name: 'View', items: previews.length > 1 ? previews.map(function (p) {

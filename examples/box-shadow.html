@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Box shadow</title>
+<title>Box Shadow</title>
 <link rel="stylesheet" href="../src/playground.css">
 <style>
 .demo { width: 260px; height: 140px; display: grid; place-items: center;
@@ -22,12 +22,12 @@ function shadow(v, color) {
 }
 Playground.page({
   id: 'box-shadow',
-  about: { name: 'Box shadow', summary: 'The shadow every browser already has.' },
+  about: { name: 'Box Shadow', summary: 'The shadow every browser already has.' },
   settings: [
     { id: 'y', type: 'slider', label: 'Offset', min: 0, max: 60, unit: 'px', default: 12 },
     { id: 'blur', type: 'slider', label: 'Blur', min: 0, max: 100, unit: 'px', default: 30 },
     { id: 'color', type: 'color', label: 'Color', default: '#777777' },
-    { id: 'radius', type: 'slider', label: 'Preview corners', min: 0, max: 40, unit: 'px',
+    { id: 'radius', type: 'slider', label: 'Preview Corners', min: 0, max: 40, unit: 'px',
       default: 6, previewOnly: true }
   ],
   previews: [{ name: 'Card', render: function (el) {

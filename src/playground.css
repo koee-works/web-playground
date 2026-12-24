@@ -80,6 +80,7 @@
 
   /* Small labels: rail heads, mini labels, the pairing label. */
   --caps-case: none;
+  --choice-case: none;      /* the tool rail's choices */
   --caps-tracking: 0;
   --caps-tracking-tight: 0;
   --caps-weight: 500;
@@ -314,6 +315,7 @@ input:focus-visible,
 }
 .rail-seg { display: flex; flex-direction: column; gap: var(--sp-3); }
 .rail-seg button {
+  text-transform: var(--choice-case);
   background: none; color: var(--ink-2);
   border: 1px solid transparent;
 }
