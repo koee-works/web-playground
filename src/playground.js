@@ -27,9 +27,11 @@
      tabs        true to show the document tab row (the tool fills #tabs)
      controlbar  html for the bar above the canvas
      rail        html for the top of the tool rail
-     canvas      { surfaces: true, zoom: true, stage, html, float }
+     canvas      { surfaces: true, zoom: true, stage, html, bar, float }
                  stage goes inside the scaled #zoomer; html goes beside it
-                 in the #canvas; float is a strip floating over the canvas
+                 in the #canvas; bar is a row above the
+                 canvas that content never scrolls under; float is a strip
+                 floating over the canvas
      drawer      { title, head, body, open, icon, short } the output drawer
      panels      [{ id, icon, name, short, note, noteId, html }] dock groups;
                  `short` labels the panel's tab on a phone
@@ -223,6 +225,7 @@
         '<div class="rail" id="rail"' + (rail ? '' : ' hidden') + '>' + rail + '</div>' +
         '<div class="stage">' +
           '<div class="canvas-wrap">' +
+            (canvasOpts.bar ? '<div class="canvas-bar">' + canvasOpts.bar + '</div>' : '') +
             '<div class="canvas" id="canvas" data-bg="paper">' +
               '<div class="zoomer" id="zoomer">' + (canvasOpts.stage || '') + '</div>' +
               (canvasOpts.html || '') +

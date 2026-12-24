@@ -291,7 +291,7 @@
           (bar.length ? '<div id="pg-bar" style="display:contents"></div>' : '')
         : '',
       canvas: {
-        float: previews.length > 1 ? '<div class="seg" id="pg-views" role="group" aria-label="Preview"></div>' : ''
+        bar: previews.length > 1 ? '<div class="seg" id="pg-views" role="group" aria-label="Preview"></div>' : ''
       },
       drawer: {
         title: 'Code',

@@ -324,6 +324,15 @@ input:focus-visible,
 /* ---- canvas + drawer ---- */
 .stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
 .canvas-wrap { position: relative; min-height: 0; min-width: 0; display: grid; }
+.canvas-wrap:has(> .canvas-bar) { grid-template-rows: auto minmax(0, 1fr); }
+.canvas-bar {
+  display: flex; min-width: 0; overflow-x: auto;
+  padding: var(--sp-6) var(--sp-10); background: var(--surface);
+  border-bottom: 1px solid var(--line-soft);
+}
+/* Auto margins center the buttons without cutting off the first when they
+   are wider than the row. */
+.canvas-bar > .seg { margin: 0 auto; flex: none; }
 .canvas-float {
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
   display: flex; gap: var(--sp-7); z-index: 5;
@@ -507,7 +516,7 @@ input:focus-visible,
   .playground:not([data-sheet=""]) .shell-main {
     grid-template-rows: auto minmax(0, 1fr) var(--sheet-h, 56%);
   }
-  .playground:not([data-sheet=""]) .canvas-float { display: none; }
+  .playground:not([data-sheet=""]) :is(.canvas-float, .canvas-bar) { display: none; }
   .dock, .drawer {
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
     height: var(--sheet-h, 56%); width: auto;
@@ -758,8 +767,8 @@ code {
 /* ---- previews ---- */
 /* Each preview picks a layout. Centered is the canvas's own; a board is many
    things at their own sizes; a page scrolls and uses the full width. */
-.canvas[data-layout="board"] { place-items: start center; padding-bottom: 96px; }
-.canvas[data-layout="page"] { display: block; padding: 0 0 80px; }
+.canvas[data-layout="board"] { place-items: start center; }
+.canvas[data-layout="page"] { display: block; padding: 0 0 var(--sp-24); }
 .preview { min-width: 0; }
 .canvas[data-layout="board"] .preview {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;

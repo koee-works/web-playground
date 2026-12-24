@@ -224,3 +224,17 @@ test('a closed drawer has even space above and below its buttons', async () => {
   });
   assert.ok(above >= 6 && Math.abs(above - below) <= 1, above + ' above, ' + below + ' below');
 });
+
+test('the preview switcher never covers a preview', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [
+    { name: 'A', render() {} },
+    { name: 'Tall', layout: 'page', render(el) { el.innerHTML = '<div style="height:3000px"></div>'; } }] }`);
+  await p.click('#pg-views button:nth-child(2)');
+  await settle(p);
+  const gap = await p.evaluate(() => {
+    const c = document.querySelector('#canvas');
+    c.scrollTop = 500;
+    return c.getBoundingClientRect().top - document.querySelector('#pg-views').getBoundingClientRect().bottom;
+  });
+  assert.ok(gap >= 0, 'overlaps by ' + -gap);
+});
