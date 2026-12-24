@@ -347,3 +347,23 @@ test('a held finger reorders tabs; a quick swipe does not', async () => {
     assert.equal(await names(), want);
   }
 });
+
+test('every icon takes its color from the theme', async () => {
+  // One icon says nothing about color, as a library's might.
+  const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }],
+    icons: { plain: '<path d="M4 4h20v20H4z"/>' }, groups: [{ id: 'g', name: 'G', icon: 'plain' }],
+    settings: [{ id: 'a', type: 'slider', label: 'a', min: 0, max: 9, default: 1 }],
+    presets: { items: [{ name: 'One' }, { name: 'Two' }] } }`, { viewport: { width: 390, height: 800 } });
+  const n = await p.locator('.sw').count();
+  assert.ok(n > 1);
+  for (let i = 0; i < n; i++) {
+    const wrong = await p.evaluate(i => {
+      document.querySelectorAll('.sw')[i].click();
+      return [...document.querySelectorAll('.playground svg:not(.sw svg) path')].filter(e => {
+        const s = getComputedStyle(e);
+        return [s.fill, s.stroke].some(c => c !== 'none' && c !== s.color);
+      }).map(e => e.outerHTML);
+    }, i);
+    assert.deepEqual(wrong, []);
+  }
+});

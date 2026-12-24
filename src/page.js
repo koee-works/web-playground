@@ -610,7 +610,7 @@
           close.title = 'Delete ' + x.name;
           close.setAttribute('aria-label', 'Delete ' + x.name);
           close.innerHTML = '<svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true">' +
-            '<path d="M1 1l6 6M7 1L1 7" stroke="currentColor" stroke-width="1.4"/></svg>';
+            '<path d="M1 1l6 6M7 1L1 7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
           close.addEventListener('click', function () { removeItem(i); });
           box.appendChild(close);
         }

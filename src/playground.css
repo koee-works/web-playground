@@ -670,6 +670,24 @@ input:focus-visible,
 
 .ico { flex: 0 0 auto; display: block; }
 
+/* Drawn here, because the browser's own unchecked box keeps its gray on
+   every pairing. */
+.playground input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; flex: 0 0 auto;
+  width: 14px; height: 14px; margin: 0; display: inline-grid; place-items: center;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer;
+}
+.playground input[type="checkbox"]:hover { border-color: var(--accent); }
+.playground input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+.playground input[type="checkbox"]:checked::before {
+  content: ""; width: 7px; height: 3px; margin-top: -2px; transform: rotate(-45deg);
+  border: solid var(--surface); border-width: 0 0 1.6px 1.6px;
+}
+@media (forced-colors: active) {
+  .playground input[type="checkbox"] { appearance: auto; -webkit-appearance: auto; }
+  .playground input[type="checkbox"]::before { display: none; }
+}
+
 .ctrl { display: grid; gap: var(--sp-5); margin-bottom: var(--sp-12); }
 .ctrl-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-8); }
 .ctrl-name { font-size: var(--fs-sm); color: var(--ink-2); }

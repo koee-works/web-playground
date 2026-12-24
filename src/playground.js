@@ -127,7 +127,7 @@
     function icon(name, px) {
       var g = GRID[name] || 32;
       return '<svg class="ico" viewBox="0 0 ' + g + ' ' + g + '" width="' + px +
-             '" height="' + px + '" aria-hidden="true" focusable="false">' +
+             '" height="' + px + '" fill="currentColor" aria-hidden="true" focusable="false">' +
              (ICONS[name] || '') + '</svg>';
     }
 
