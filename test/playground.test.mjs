@@ -368,12 +368,12 @@ test('every icon takes its color from the theme', async () => {
   }
 });
 
-test('panel icons sit above the panels, or beside them', async () => {
-  for (const [where, side] of [['', false], [`panelIcons: 'side',`, true]]) {
+test('panel icons sit in a notch no taller than they need, or in a full strip', async () => {
+  for (const [where, full] of [['', false], [`panelIcons: 'side',`, true]]) {
     const p = await made(`{ ${ABOUT}, ${where} previews: [{ name: 'A', render() {} }] }`);
     const icons = await p.locator('#dockrail').boundingBox(), body = await p.locator('#dockbody').boundingBox();
-    assert.equal(icons.x + icons.width <= body.x, side);
-    assert.equal(icons.y + icons.height <= body.y, !side);
+    assert.ok(icons.x + icons.width <= body.x, 'beside the panels');
+    assert.equal(icons.height === body.height, full);
     await p.click('#dockrail button >> nth=0');
     assert.equal(await p.locator('.pg').first().getAttribute('data-open'), 'false', 'an icon folds its panel');
   }
