@@ -37,7 +37,9 @@
                 render may return an update function, as a preview's does.
      start(ctx) called once, after everything above exists
 
-   ctx: { values, name, items: [{ name, values }], set(id, value),
+   ctx: { values, name, items: [{ name, values }],
+          set(id, value), or set({ id: value, … }) to change several as one
+          thing to undo,
           color(value) → a CSS color ('auto' becomes the ink), api } */
 
 (function (Playground) {
@@ -236,9 +238,12 @@
     function redo() { travel(future, past); }
 
     function set(key, value) {
-      if (current().values[key] === value) return;
-      remember(state.active + '/' + key);
-      current().values[key] = value;
+      var next = {};
+      if (typeof key === 'object') next = key; else next[key] = value;
+      var keys = Object.keys(next).filter(function (k) { return current().values[k] !== next[k]; });
+      if (!keys.length) return;
+      remember(state.active + '/' + Object.keys(next).join());
+      keys.forEach(function (k) { current().values[k] = next[k]; });
       redraw();
     }
 

@@ -923,7 +923,8 @@ code {
 /* Each preview picks a layout. Centered is the canvas's own; a board is many
    things at their own sizes; a page scrolls and uses the full width. */
 .canvas[data-layout="board"] { place-items: start center; }
-.canvas[data-layout="page"] { display: block; padding: 0 0 var(--sp-24); }
+/* Newer browsers center a block's children too, which would shrink them. */
+.canvas[data-layout="page"] { display: block; place-items: normal; padding: 0 0 var(--sp-24); }
 .preview { min-width: 0; }
 .canvas[data-layout="board"] .preview {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
@@ -950,6 +951,8 @@ textarea.text { line-height: 1.4; resize: vertical; min-height: 56px; }
 .controlbar .ctrl--text { flex: 1 1 260px; min-width: 200px; }
 .controlbar .ctrl--text .text { flex: 1 1 auto; min-width: 0; padding: var(--sp-5) var(--sp-8); }
 .controlbar .mini-label { margin: 0; white-space: nowrap; }
+/* As wide as its longest option, where a panel's fills the column. */
+.controlbar .ctrl select { width: auto; }
 .controlbar .cb-item { width: 130px; padding: var(--sp-5) var(--sp-8); }
 
 /* ---- about ---- */

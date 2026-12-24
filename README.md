@@ -10,6 +10,7 @@ Playground supplies the structure: settings, previews, presets, undo, saving, sh
 | --- | --- |
 | [Dither Shadow](examples/dither-shadow) | A full design tool for a [CSS shadow library](https://github.com/koee-works/dither-shadow) |
 | [Geist Pixel](examples/geist-pixel) | A font showcase: scrolling previews, presets and a glyph browser |
+| [Traffic Hotspots](examples/traffic-hotspots) | A data library: a week of Manhattan traffic delays and 311 calls, played on a map |
 | [Box Shadow](examples/box-shadow) | The smallest useful page, to copy when adding your own |
 
 [How to run them, and what to look at in each](examples/README.md).

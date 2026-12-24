@@ -9,3 +9,4 @@ The code in this repository is under the [MIT license](LICENSE). These parts com
 | [Geist Pixel](https://github.com/vercel/geist-font), subset | `src/fonts/geist-pixel-*.woff2` | [SIL Open Font License 1.1](src/fonts/OFL.txt) |
 | [Bitcount](https://github.com/petrvanblokland/TYPETR-Bitcount), subset | `src/fonts/bitcount-400.woff2` | [SIL Open Font License 1.1](src/fonts/OFL.txt) |
 | [Geist Pixel](https://github.com/vercel/geist-font), full variable font | `examples/geist-pixel/fonts/GeistPixelVF.woff2` | [SIL Open Font License 1.1](examples/geist-pixel/fonts/OFL.txt) |
+| [NYC Open Data](https://opendata.cityofnewyork.us/): E-ZPass Readers, DOT Traffic Speeds, 311 Service Requests, Borough Boundaries, Centerline | summarized in `examples/traffic-hotspots/manhattan-week.js` | [NYC Open Data terms of use](https://opendata.cityofnewyork.us/overview/) |
