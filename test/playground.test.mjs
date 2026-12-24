@@ -374,7 +374,7 @@ test('panel icons sit above the panels, or beside them', async () => {
     const icons = await p.locator('#dockrail').boundingBox(), body = await p.locator('#dockbody').boundingBox();
     assert.equal(icons.x + icons.width <= body.x, side);
     assert.equal(icons.y + icons.height <= body.y, !side);
-    await p.click('#dockrail button');
-    assert.equal(await p.locator('.pg').getAttribute('data-open'), 'false', 'an icon folds its panel');
+    await p.click('#dockrail button >> nth=0');
+    assert.equal(await p.locator('.pg').first().getAttribute('data-open'), 'false', 'an icon folds its panel');
   }
 });
