@@ -7,7 +7,7 @@
 #preview-map { height: 100%; }
 .canvas:has(> #preview-map:not([hidden])) { padding-bottom: 0; }
 .map-view { display: grid; height: 100%; min-height: 420px;
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 272px; }
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 220px; }
 .map-head { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-14);
   padding: var(--sp-12) var(--sp-14) var(--sp-8); }
 .map-now { font-size: 20px; line-height: 1.2; min-width: 9.5em; font-weight: var(--display-weight); font-family: var(--display); }
@@ -16,7 +16,7 @@
 .map-ramp { width: 72px; height: 6px; border-radius: 3px; }
 .map-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid transparent; }
 .map-box { grid-column: 1; min-width: 0; min-height: 0; }
-.map-list { grid-column: 2; grid-row: 1 / span 2; overflow-y: auto; padding: var(--sp-14) var(--sp-14) var(--sp-14) var(--sp-4); }
+.map-list { grid-column: 2; grid-row: 1 / span 2; overflow-y: auto; padding: var(--sp-14) 0 var(--sp-14) var(--sp-4); }
 .map-list h3 { margin: 0 0 var(--sp-6); font-size: var(--fs-lg); }
 .map-list ol { list-style: none; margin: 0; padding: 0; }
 .map-list li button { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 var(--sp-8); width: 100%;
