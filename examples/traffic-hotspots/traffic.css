@@ -14,7 +14,7 @@
 .map-key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-14); font-size: var(--fs-sm); color: var(--ink-2); }
 .map-key span { display: inline-flex; align-items: center; gap: var(--sp-6); }
 .map-ramp { width: 72px; height: 6px; border-radius: 3px; }
-.map-dot { width: 9px; height: 9px; border-radius: 50%; }
+.map-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid transparent; }
 .map-box { grid-column: 1; min-width: 0; min-height: 0; }
 .map-list { grid-column: 2; grid-row: 1 / span 2; overflow-y: auto; padding: var(--sp-14) var(--sp-14) var(--sp-14) var(--sp-4); }
 .map-list h3 { margin: 0 0 var(--sp-6); font-size: var(--fs-lg); }

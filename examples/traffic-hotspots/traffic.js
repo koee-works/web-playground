@@ -25,9 +25,16 @@
     var ink = api ? api.pairing().ink : '#000000';
     return parseInt(ink.slice(1, 3), 16) + parseInt(ink.slice(3, 5), 16) > 255;
   }
-  // Checked against every pairing for contrast and for color blindness.
+  /* A theme is one ink on one paper, so heat is the ink building up, and a call
+     is a paper dot with an ink outline to stand out from it. */
+  function themed(which) {
+    var p = api ? api.pairing() : Playground.PAIRINGS[0];
+    return which === 'heat' ? p.ink : p.panel;
+  }
+  // Where a color of one's own starts. Checked against every theme for
+  // contrast and for color blindness.
   var COLORS = { heat: ['#c22f17', '#f4603f'], call: ['#1a5cb0', '#4f9df0'] };
-  function themed(which) { return COLORS[which][isDark() ? 1 : 0]; }
+  function custom(which) { return COLORS[which][isDark() ? 1 : 0]; }
   function pickColor(v, which) { return v === 'auto' ? themed(which) : v; }
 
   function timeOf(v) { return v.day * 24 + v.hour; }
@@ -43,7 +50,8 @@
   }
   function colors(v) {
     var p = api.pairing();
-    return { paper: p.page, land: p.panel, ink: p.ink, heat: pickColor(v.heatColor, 'heat'), call: pickColor(v.callColor, 'call') };
+    return { paper: p.page, land: p.panel, ink: p.ink, heat: pickColor(v.heatColor, 'heat'), call: pickColor(v.callColor, 'call'),
+      callLine: v.callColor === 'auto' ? p.ink : p.panel };
   }
   function people(n) { return n + (n === 1 ? ' call' : ' calls'); }
   function heatAt(v, c, measure) { return T.mix(T.mix(c.land, c.ink, 0.12), c.heat, Math.min(1, v / T.ceiling(measure))); }
@@ -148,6 +156,7 @@
       bar.style.background = 'linear-gradient(90deg,' + T.mix(c.land, c.ink, 0.3) + ',' + c.heat + ')';
       most.textContent = v.measure === 'percent' ? '90% Slower' : '25 Min Lost per Mile';
       dot.style.background = c.call;
+      dot.style.borderColor = c.callLine;
       drawn = '';
       map.set(Object.assign(o, { colors: c }));
       line.draw();
@@ -291,7 +300,7 @@
         ? '   // ' + (o[k] === 168 ? 'Sunday midnight' : T.formatTime(o[k])) : k === 'type' ? '   // ' + WEEK.types[o[k]] : '';
       lines.push(['  ' + k + ': ' + js(o[k]), note]);
     });
-    var c = colors(v), all = ['paper', 'land', 'ink', 'heat', 'call'].map(function (k) { return k + ": '" + c[k] + "'"; });
+    var c = colors(v), all = ['paper', 'land', 'ink', 'heat', 'call', 'callLine'].map(function (k) { return k + ": '" + c[k] + "'"; });
     lines.push(['  colors: { ' + all.join(', ') + ' }', '']);
     var body = lines.map(function (l, i) { return l[0] + (i < lines.length - 1 ? ',' : '') + l[1]; }).join('\n');
 
@@ -374,9 +383,9 @@
       { id: 'area', group: 'look', type: 'choice', as: 'segment', label: 'Area', options: [
         { value: 'midtown', label: 'Midtown' }, { value: 'island', label: 'All Manhattan' }], default: 'midtown' },
       { id: 'heatColor', group: 'look', type: 'color', label: 'Heat Color', auto: 'Follow Theme', default: 'auto',
-        shown: function () { return themed('heat'); } },
+        shown: function () { return themed('heat'); }, custom: function () { return custom('heat'); } },
       { id: 'callColor', group: 'look', type: 'color', label: 'Call Color', auto: 'Follow Theme', default: 'auto',
-        shown: function () { return themed('call'); } }
+        shown: function () { return themed('call'); }, custom: function () { return custom('call'); } }
     ],
     presets: { noun: 'moment', items: [
       { name: 'Evening Rush', values: { day: 2, hour: 17, fromDay: 2, fromHour: 14, toDay: 2, toHour: 21 } },

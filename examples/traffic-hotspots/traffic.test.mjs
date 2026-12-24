@@ -142,6 +142,22 @@ test('the copied code draws the same hotspots on a bare page', async () => {
   assert.deepEqual(p.errors, []);
 });
 
+test('heat and calls follow every theme, unless they have a color of their own', async () => {
+  const p = await open(browser, PAGE);
+  const got = async () => (await code(p)).match(/colors: \{(.*)\}/)[1];
+  for (const id of ['paper', 'sepia', 'gameboy', 'ink', 'phosphor', 'amber']) {
+    await p.click(`.sw[data-id="${id}"]`); await settle(p);
+    const t = await p.evaluate(id => Playground.PAIRINGS.find(x => x.id === id), id);
+    assert.match(await got(), new RegExp(`heat: '${t.ink}', call: '${t.panel}', callLine: '${t.ink}'`), id);
+  }
+  // The switch hands over a color that is not the theme's, and it then stays.
+  await p.locator('[data-setting="heatColor"] input[type=checkbox], [data-setting="heatColor"] .seg button:last-child').first().click(); await settle(p);
+  const own = (await got()).match(/heat: '(#\w+)'/)[1];
+  assert.notEqual(own, '#ffb648');
+  await p.click('.sw[data-id="paper"]'); await settle(p);
+  assert.match(await got(), new RegExp(`heat: '${own}', call: '#fbfaf7'`));
+});
+
 test('phone: every preview fits the width', async () => {
   const p = await open(browser, PAGE, { width: 390, height: 844 });
   for (const v of ['map', 'week', 'table']) {

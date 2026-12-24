@@ -38,7 +38,8 @@
                avenues upright, and 'fit' lays them flat when the box is
                wide and they would fill more of it             'fit'
      bounds    [west, south, east, north] to fit. Default: the segments
-     colors    { paper, land, ink, heat, call }
+     colors    { paper, land, ink, heat, call, callLine }, where callLine
+               is the outline of a call's dot. Default: the land
      onTime    (time, playing), onPlay (playing), onSelect (hotspot or null)
 
    Plain JavaScript on a canvas, with no dependencies. */
@@ -393,10 +394,13 @@
       // A call fades as its hour passes; the newest are drawn on top.
       shownCalls().reverse().forEach(function (k) {
         var p = view.to([k.x, k.y]), age = wrap(Math.floor(o.time) - k.hour) / o.window;
-        c.globalAlpha = 1 - 0.6 * age;
         c.beginPath(); c.arc(p[0], p[1], 4, 0, 7);
+        // On its own ground, so a fading dot does not let the street through.
+        c.fillStyle = col.land; c.fill();
+        c.globalAlpha = 1 - 0.6 * age;
         c.fillStyle = col.call; c.fill();
-        c.lineWidth = 1.5; c.strokeStyle = col.land; c.stroke();
+        c.lineWidth = 1.5; c.strokeStyle = col.callLine || col.land; c.stroke();
+        c.globalAlpha = 1;
       });
       c.globalAlpha = 1;
       drawNames(c);

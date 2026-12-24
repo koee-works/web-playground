@@ -18,9 +18,10 @@
 .th-plot { position: relative; height: 72px; touch-action: none; cursor: pointer; user-select: none; }
 .th-head, .th-end { position: absolute; top: 0; bottom: 18px; width: 24px; margin-left: -12px; }
 .th-head { pointer-events: none; }
-.th-head::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: var(--th-ink, #0d0d0c); }
+.th-head::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: var(--th-ink, #0d0d0c);
+  box-shadow: 0 0 0 1.5px var(--th-paper, #fbfaf7); }
 .th-head::after { content: ""; position: absolute; left: 7px; top: -4px; width: 10px; height: 10px; border-radius: 50%;
-  background: var(--th-ink, #0d0d0c); }
+  background: var(--th-ink, #0d0d0c); box-shadow: 0 0 0 1.5px var(--th-paper, #fbfaf7); }
 .th-end { cursor: ew-resize; }
 .th-end::before { content: ""; position: absolute; left: 9px; top: 50%; height: 22px; margin-top: -11px; width: 6px;
   border-radius: 3px; background: var(--th-paper, #fbfaf7); border: 1.5px solid var(--th-ink, #0d0d0c); }
