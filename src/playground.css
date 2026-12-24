@@ -923,7 +923,8 @@ code {
 /* Each preview picks a layout. Centered is the canvas's own; a board is many
    things at their own sizes; a page scrolls and uses the full width. */
 .canvas[data-layout="board"] { place-items: start center; }
-.canvas[data-layout="page"] { display: block; padding: 0 0 var(--sp-24); }
+/* Newer browsers center a block's children too, which would shrink them. */
+.canvas[data-layout="page"] { display: block; place-items: normal; padding: 0 0 var(--sp-24); }
 .preview { min-width: 0; }
 .canvas[data-layout="board"] .preview {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
