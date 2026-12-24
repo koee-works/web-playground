@@ -17,6 +17,16 @@ Playground supplies the structure: settings, previews, presets, undo, saving, sh
 
 ## Add a library
 
+### With an AI assistant
+
+Give your assistant this, with your own library and purpose filled in:
+
+> Read https://raw.githubusercontent.com/koee-works/web-playground/main/docs/showcase-a-library.md and follow it to show **[your library]** in Playground. It's for **[who will use it]**, so they can **[what they want to find out or make]**.
+
+[The instructions](docs/showcase-a-library.md) cover choosing the settings, loading the library, building the page and checking it.
+
+### By hand
+
 Make a folder in `examples/`, load the three scripts and the stylesheet, and describe the page:
 
 ```html

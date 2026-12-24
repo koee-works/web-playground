@@ -197,6 +197,15 @@ test('a tall preview scrolls inside the canvas', async () => {
   assert.equal(await p.locator('#zoom-seg').isVisible(), false);
 });
 
+test('a page preview fills the canvas, whatever is in it', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [
+    { name: 'Page', layout: 'page', render(el) { el.innerHTML = '<iframe style="display:block;width:100%"></iframe>'; } }] }`);
+  assert.deepEqual(await p.evaluate(() => {
+    const c = document.querySelector('#canvas'), f = c.querySelector('iframe');
+    return [f.offsetWidth, f.offsetLeft];
+  }), [await p.locator('#canvas').evaluate(e => e.clientWidth), 0]);
+});
+
 test('a page can bring its own pairings and accent', async () => {
   const p = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }], accent: { light: '#aa0000', dark: '#ffaaaa' },
     pairings: ['paper', { id: 'night', name: 'Night', page: '#000011', panel: '#111122', well: '#000000', ink: '#ffffff' }] }`);

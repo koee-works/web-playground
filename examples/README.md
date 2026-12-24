@@ -23,4 +23,4 @@ To get one folder you can host, run `npm run bundle -- examples/geist-pixel`. It
 
 ## Add one
 
-Make a folder here with an `index.html`, following [Add a library](../README.md#add-a-library), and add a row to the table above. Tests named `*.test.mjs` beside it run with `npm test`.
+Make a folder here with an `index.html`, following [Add a library](../README.md#add-a-library) or giving [the instructions](../docs/showcase-a-library.md) to an AI assistant, and add a row to the table above. Tests named `*.test.mjs` beside it run with `npm test`.
