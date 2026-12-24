@@ -450,22 +450,40 @@ input:focus-visible,
 .dockrail button[aria-selected="true"] {
   background: var(--sunken); color: var(--ink); border-color: var(--line-soft);
 }
-/* The strip shrunk to a notch around its icons, set in the corner between the
-   bar above and the panels. The rest of its column is the canvas's color, and
-   the outline curves into both edges. */
-.dock-bar {
-  padding-left: calc(var(--notch-r) + var(--sp-2));
-  background: var(--field); border-right: 1px solid var(--line-soft);
-}
+/* The strip shrunk to a notch around its icons, joined to the bar above and
+   to the panels. It lies over the top of the resize handle and reaches into
+   the preview's side of the window, where .canvas-wrap leaves it room. */
+.dock-bar { --notch-w: calc(24px + 2 * var(--sp-5) + 1px); position: relative; }
 .dock-bar .notch {
-  padding: var(--sp-5); margin-right: -1px;
-  border-right: 0; border-radius: 0 0 0 var(--notch-r);
+  padding: var(--sp-5); border-right: 0; border-radius: 0 0 0 var(--notch-r);
 }
 .dock-bar .notch::before, .dock-bar .notch::after { --at: 0; }
-.dock-bar .notch::after {
-  left: auto; right: 0; top: 100%; width: calc(var(--notch-r) + 1px); height: var(--notch-r);
-}
 .dock-bar .dockrail { width: auto; padding: 0; border: 0; gap: var(--sp-4); }
+@media (min-width: 901px) {
+  .dock:has(> .dock-bar) { position: relative; grid-template-columns: minmax(0, 1fr); }
+  .dock-bar { position: absolute; z-index: 2; top: 0; right: 100%; width: var(--notch-w); }
+  .dock-bar .notch::after { display: none; }
+  .playground:has(.dock-bar) .canvas-wrap {
+    padding-right: calc(24px + 2 * var(--sp-5) + var(--notch-r) - 10px); background: var(--field);
+  }
+  /* The drawer stops short of the notch, whatever height it was given. */
+  .playground:has(.dock-bar) .drawer {
+    max-height: calc(100vh - var(--bar-menu) - var(--bar-tabs) - var(--bar-control) - var(--bar-status)
+      - var(--dock-notch-h, 0px) - 8px);
+  }
+}
+/* With the panels under the preview there is no handle and nothing to reach
+   into, so the notch keeps a column of its own beside them. */
+@media (max-width: 900px) {
+  .dock-bar {
+    padding-left: calc(var(--notch-r) + var(--sp-2));
+    background: var(--field); border-right: 1px solid var(--line-soft);
+  }
+  .dock-bar .notch { margin-right: -1px; }
+  .dock-bar .notch::after {
+    left: auto; right: 0; top: 100%; width: calc(var(--notch-r) + 1px); height: var(--notch-r);
+  }
+}
 .dockbody { overflow-y: auto; min-height: 0; }
 .pg { border-bottom: 1px solid var(--line-soft); }
 .pg-head {

@@ -378,3 +378,19 @@ test('panel icons sit in a notch no taller than they need, or in a full strip', 
     assert.equal(await p.locator('.pg').first().getAttribute('data-open'), 'false', 'an icon folds its panel');
   }
 });
+
+test('the icon notch lies over the resize handle and covers nothing else', async () => {
+  const p = await made(`{ ${ABOUT}, previews: [
+    { name: 'Tall', layout: 'page', render(el) { el.innerHTML = '<div style="height:3000px"></div>'; } }] }`);
+  const box = s => p.locator(s).boundingBox();
+  // The drawer as tall as it goes.
+  const g = await box('#drawer-grip');
+  await p.mouse.move(g.x + 50, g.y + 5); await p.mouse.down(); await p.mouse.move(g.x + 50, 0); await p.mouse.up();
+  const notch = await box('.dock-bar .notch'), canvas = await box('#canvas'), dock = await box('#dock');
+  const grip = await box('#dock-grip'), drawer = await box('#drawer');
+  assert.ok(canvas.x + canvas.width <= notch.x, 'clear of the preview');
+  assert.ok(notch.y + notch.height <= drawer.y, 'clear of the drawer');
+  assert.ok(Math.abs(notch.x + notch.width - dock.x) <= 1.5, 'against the panels');
+  assert.ok(Math.abs(grip.x + grip.width - dock.x) <= 1, 'so is the handle');
+  assert.ok(notch.x < grip.x, 'the handle runs behind it');
+});

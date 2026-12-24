@@ -37,7 +37,7 @@
                  `short` labels the panel's tab on a phone
      panelIcons  where the icons that fold the panels sit: 'side', a strip
                  down the dock (default), or 'notch', only as tall as they
-                 are and set in the dock's corner
+                 are and laid over the top of the resize handle
      status      html for the status bar, after the ready light
      start(api)  called once, with everything above in the document
      onPairing(pairing, api)  called after the person picks a pairing
@@ -492,6 +492,10 @@
       });
     });
     syncDockRail();
+    // The drawer is kept clear of the notch, which grows with the icons.
+    if (notched) {
+      root.style.setProperty('--dock-notch-h', 'calc(' + panels.length + ' * (24px + var(--sp-4)) + 2 * var(--sp-5))');
+    }
 
     /* Sizes the person has set by dragging. Kept apart from the tool's own
        data: this is how the window is arranged, not what it shows. */
