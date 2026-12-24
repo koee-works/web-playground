@@ -212,3 +212,15 @@ for (const file of [BOX]) {
     assert.deepEqual(p.errors, []);
   });
 }
+
+test('a closed drawer has even space above and below its buttons', async () => {
+  const p = await open(browser, BOX);
+  await p.click('#drawer-toggle');
+  await settle(p);
+  const [above, below] = await p.evaluate(() => {
+    const d = document.querySelector('#drawer').getBoundingClientRect();
+    const b = document.querySelector('#pg-copy').getBoundingClientRect();
+    return [b.top - d.top - 1, d.bottom - b.bottom];
+  });
+  assert.ok(above >= 6 && Math.abs(above - below) <= 1, above + ' above, ' + below + ' below');
+});

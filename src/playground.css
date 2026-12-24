@@ -347,6 +347,8 @@ input:focus-visible,
   display: flex; align-items: center; gap: var(--sp-9);
   padding: 0 var(--sp-10) var(--sp-7); flex-wrap: wrap;
 }
+/* Closed, the grip above the head is gone; even out the space it left. */
+:where(.drawer[data-open="false"]) .drawer-head { padding-top: var(--sp-7); }
 .drawer-toggle, .pg-toggle {
   display: flex; align-items: center; gap: var(--sp-7);
   font-family: var(--display); font-weight: var(--display-weight); font-size: var(--fs-md);
