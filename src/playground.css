@@ -635,7 +635,10 @@ input:focus-visible,
 .playground[data-busy="true"] .status-dot {
   background: none; box-shadow: inset 0 0 0 1px var(--accent);
 }
-.st-sep { width: 1px; height: 12px; background: var(--line-soft); }
+.playground:not([data-busy="true"]) .statusbar[data-quiet] :is(.status-dot, #st-ready, #st-ready + .st-sep) { display: none; }
+.statusbar .st-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.statusbar .st-facts { flex: 0 0 auto; }
+.st-sep { flex: 0 0 auto; width: 1px; height: 12px; background: var(--line-soft); }
 .statusbar b { color: var(--ink-2); font-weight: var(--strong-weight); }
 
 .tabs {

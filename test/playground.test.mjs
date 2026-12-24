@@ -394,3 +394,12 @@ test('the icon notch lies over the resize handle and covers nothing else', async
   assert.ok(Math.abs(grip.x + grip.width - dock.x) <= 1, 'so is the handle');
   assert.ok(notch.x < grip.x, 'the handle runs behind it');
 });
+
+test('the status bar gives the preview\'s hint and the library\'s facts, not "Ready"', async () => {
+  const p = await made(`{ ${ABOUT}, facts: ['2 kB', 'MIT'], previews: [
+    { name: 'A', hint: 'About A.', render() {} }, { name: 'B', render() {} }] }`);
+  const bar = async () => (await p.locator('.statusbar').innerText()).replace(/\s+/g, ' ').trim();
+  assert.equal(await bar(), 'A About A. 2 kB · MIT');
+  await p.click('#pg-views button >> nth=1'); await settle(p);
+  assert.equal(await bar(), 'B 2 kB · MIT');
+});

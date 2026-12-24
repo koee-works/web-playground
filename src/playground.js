@@ -39,6 +39,7 @@
                  down the dock (default), or 'notch', only as tall as they
                  are and laid over the top of the resize handle
      status      html for the status bar, after the ready light
+     quietStatus true to show the ready light only while setBusy() is on
      start(api)  called once, with everything above in the document
      onPairing(pairing, api)  called after the person picks a pairing
      pairings    which color pairings to offer: a list of built-in ids, of
@@ -248,7 +249,7 @@
             '</div>'
           : '') +
       '</div>' +
-      '<div class="statusbar shape-light">' +
+      '<div class="statusbar shape-light"' + (tool.quietStatus ? ' data-quiet' : '') + '>' +
         '<span class="status-dot"></span>' +
         '<span id="st-ready">Ready</span>' +
         (tool.status ? '<span class="st-sep"></span>' + tool.status : '') +

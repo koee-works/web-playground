@@ -10,6 +10,7 @@
      panelIcons 'notch' (default) or 'side', as in Playground.mount()
      about      { name, summary, install, note, license,
                   links: [{ label, url }] }
+     facts      [text] short facts about the library, for the status bar
      groups     [{ id, name, note, icon, short }] the panels settings go in
      settings   the list Playground.settings() takes, plus
                   default       its starting value
@@ -21,6 +22,7 @@
                   layout    'center'  one thing in the middle (default)
                             'board'   several, each at its own size
                             'page'    full width, scrolls
+                  hint      a line for the status bar while it is showing
                   surfaces  offer paper / mid / ink. Default: not for 'page'
                   zoom      offer 1x / 2x / 4x. Default: only for 'center'
                   render    draws into el. Return a function (ctx) to be
@@ -411,7 +413,10 @@
               '<input type="file" id="pg-file" accept="application/json,.json" hidden>'
       },
       panels: panels,
-      status: '<span id="pg-status"></span>',
+      quietStatus: true,
+      status: '<b id="pg-status"></b><span class="st-sep" id="pg-hint-sep"></span>' +
+        '<span class="st-note" id="pg-hint"></span><span class="cb-spacer"></span>' +
+        '<span class="st-facts" id="pg-facts"></span>',
       onPairing: function () { redraw(); },
       start: start,
       menus: menus
@@ -506,6 +511,7 @@
         custom.push({ def: p, el: box, update: null, built: false });
       });
       if (def.presets) sortable(api.byId('tabs'), moveItem);
+      api.byId('pg-facts').textContent = (def.facts || []).join(' \u00b7 ');
       if (def.start) def.start(ctx());
       show(view);
     }
@@ -577,6 +583,8 @@
         custom.forEach(function (x) { paint(x, c); });
         drawCode(c);
         api.byId('pg-status').textContent = (def.presets ? current().name + ' \u00b7 ' : '') + view.name;
+        api.byId('pg-hint').textContent = view.def.hint || '';
+        api.byId('pg-hint-sep').hidden = !view.def.hint;
         try {
           localStorage.setItem(STORE, JSON.stringify(state));
         } catch (e) {}
