@@ -37,7 +37,8 @@
                  `short` labels the panel's tab on a phone
                  a panel may also name a `category`. Panels that share one
                  are kept together under its heading, and their icons
-                 stand together too, in the same order
+                 stand together too, in the same order: in a notch of
+                 their own, or between rules in the strip
      panelIcons  where the icons that fold the panels sit: 'side', a strip
                  down the dock (default), or 'notch', only as tall as they
                  are and laid over the top of the resize handle
@@ -261,9 +262,9 @@
         (panels.length
           ? '<button class="dock-grip" id="dock-grip" aria-label="Resize the panel dock" title="Drag to resize, double-click to reset"></button>' +
             '<div class="dock" id="dock">' +
-              (notched ? '<div class="dock-bar"><div class="notch">' : '') +
+              (notched ? '<div class="dock-bar">' : '') +
               '<div class="dockrail" id="dockrail" role="tablist" aria-label="Panel groups"></div>' +
-              (notched ? '</div></div>' : '') +
+              (notched ? '</div>' : '') +
               '<div class="dockbody" id="dockbody">' + groups + '</div>' +
             '</div>'
           : '') +
@@ -495,12 +496,17 @@
       });
     }
 
-    var breaks = 0;
+    // Notched, each category's icons get a notch of their own; in the strip a
+    // rule divides them.
+    var iconRail = byId('dockrail'), cluster = iconRail, clusters = 0;
     panels.forEach(function (p, i) {
-      if (i && startsCategory(i)) {
-        breaks++;
-        var gap = byId('dockrail').appendChild(document.createElement('span'));
-        gap.className = 'dockrail-sep';
+      if (notched && (!i || startsCategory(i))) {
+        clusters++;
+        cluster = iconRail.appendChild(document.createElement('div'));
+        cluster.className = 'notch';
+        cluster.setAttribute('role', 'presentation');
+      } else if (i && startsCategory(i)) {
+        iconRail.appendChild(document.createElement('span')).className = 'dockrail-sep';
       }
       var b = document.createElement('button');
       b.type = 'button';
@@ -509,7 +515,7 @@
       b.setAttribute('aria-label', p.name);
       b.setAttribute('data-pg', p.id);
       b.addEventListener('click', function () { togglePanel(p.id); });
-      byId('dockrail').appendChild(b);
+      cluster.appendChild(b);
       byId(p.id).querySelector('.pg-toggle').addEventListener('click', function () {
         // A sheet's heading closes the sheet; folding a lone panel would
         // leave an empty sheet behind.
@@ -521,7 +527,7 @@
     // The drawer is kept clear of the notch, which grows with the icons.
     if (notched) {
       root.style.setProperty('--dock-notch-h', 'calc(' + panels.length + ' * (24px + var(--sp-4)) + ' +
-        breaks + ' * (5px + var(--sp-4)) + 2 * var(--sp-5))');
+        clusters + ' * (2 * var(--sp-5) + var(--sp-6)))');
     }
 
     if (tool.tabs) {

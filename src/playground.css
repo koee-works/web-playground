@@ -455,14 +455,20 @@ input:focus-visible,
    the preview's side of the window, where .canvas-wrap leaves it room. */
 .dock-bar { --notch-w: calc(24px + 2 * var(--sp-5) + 1px); position: relative; }
 .dock-bar .notch {
+  display: grid; gap: var(--sp-4);
   padding: var(--sp-5); border-right: 0; border-radius: 0 0 0 var(--notch-r);
 }
+/* The first hangs from the bar; any others hold on to the panels alone. */
+.dock-bar .notch + .notch {
+  margin-top: 0; border-top: 1px solid var(--line-soft);
+  border-radius: var(--notch-r) 0 0 var(--notch-r);
+}
 .dock-bar .notch::before, .dock-bar .notch::after { --at: 0; }
-.dock-bar .dockrail { width: auto; padding: 0; border: 0; gap: var(--sp-4); }
+.dock-bar .dockrail { width: auto; padding: 0; border: 0; gap: var(--sp-6); }
 @media (min-width: 901px) {
   .dock:has(> .dock-bar) { position: relative; grid-template-columns: minmax(0, 1fr); }
   .dock-bar { position: absolute; z-index: 2; top: 0; right: 100%; width: var(--notch-w); }
-  .dock-bar .notch::after { display: none; }
+  .dock-bar .notch::after, .dock-bar .notch + .notch::before { display: none; }
   .playground:has(.dock-bar) .canvas-wrap {
     padding-right: calc(24px + 2 * var(--sp-5) + var(--notch-r) - 10px); background: var(--field);
   }
@@ -483,6 +489,9 @@ input:focus-visible,
   .dock-bar .notch::after {
     left: auto; right: 0; top: 100%; width: calc(var(--notch-r) + 1px); height: var(--notch-r);
   }
+  .dock-bar .notch + .notch::before { display: none; }
+  /* Between two notches there is only room for a straight edge. */
+  .dock-bar .notch:not(:last-child)::after { display: none; }
 }
 .dockbody { overflow-y: auto; min-height: 0; }
 .dockrail-sep { height: 5px; display: grid; align-items: center; }

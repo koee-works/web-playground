@@ -411,9 +411,14 @@ const PANELS = `groups: [
 test('categories keep their panels and their icons together, in one order', async () => {
   const p = await made(`{ ${ABOUT}, ${PANELS} previews: [{ name: 'A', render() {} }] }`);
   const read = s => p.locator(s).evaluateAll(l => l.map(e => e.matches('.pg') ? e.querySelector('.pg-toggle').textContent
+    : e.matches('.notch') ? [...e.children].map(b => b.getAttribute('aria-label')).join(' ')
     : e.matches('.dockrail-sep') ? '|' : e.getAttribute('aria-label') || '# ' + e.textContent));
   assert.deepEqual(await read('#dockbody > *'), ['# Layout', 'Size', 'Space', '# Color', 'Fill', 'Line', 'About']);
-  assert.deepEqual(await read('#dockrail > *'), ['Size', 'Space', '|', 'Fill', 'Line', '|', 'About']);
+  assert.deepEqual(await read('#dockrail > *'), ['Size Space', 'Fill Line', 'About'], 'a notch each');
+  const tops = await p.locator('#dockrail .notch').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.top, r.bottom]));
+  tops.slice(1).forEach(([top], i) => assert.ok(top - tops[i][1] > 2 && top - tops[i][1] < 12, 'a small gap'));
+  const side = await made(`{ ${ABOUT}, ${PANELS} panelIcons: 'side', previews: [{ name: 'A', render() {} }] }`);
+  assert.equal(await side.locator('.dockrail-sep').count(), 2);
   const q = await made(`{ ${ABOUT}, previews: [{ name: 'A', render() {} }] }`);
   assert.equal(await q.locator('.pg-cat, .dockrail-sep').count(), 0, 'nothing extra without them');
 });
