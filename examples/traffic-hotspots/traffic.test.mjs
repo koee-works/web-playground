@@ -185,6 +185,29 @@ test('the table sorts by any column, both ways, and keeps its order as the time 
   assert.deepEqual(p.errors, []);
 });
 
+test('the table filters by street and direction, along with its sort', async () => {
+  const p = await open(browser, PAGE);
+  await p.click('[data-view="table"]'); await settle(p);
+  const names = () => p.locator('.rows tbody td:nth-child(2)').allTextContents();
+  const all = (await names()).length;
+  await p.selectOption('#table-street', '42nd St');
+  await p.locator('.rows th button', { hasText: 'Calls' }).click();
+  let got = await names();
+  assert.ok(got.length > 2 && got.every(n => n.startsWith('42nd St ')), got.join());
+  assert.match(await p.locator('#preview-table .meta').textContent(), new RegExp(`^${got.length} of ${all} `));
+  // 42nd St runs east and west only.
+  assert.deepEqual(await p.locator('#table-way option:not(:disabled)').allTextContents(), ['All Directions', 'Eastbound', 'Westbound']);
+  await p.selectOption('#table-way', 'Westbound');
+  await p.locator('[data-setting="hour"] select').selectOption({ label: '8 AM' }); await settle(p);
+  got = await names();
+  assert.ok(got.length && got.every(n => n.startsWith('42nd St Westbound')), got.join());
+  assert.equal(await p.locator('.rows th[aria-sort]').textContent(), 'Calls');
+  await p.getByRole('button', { name: 'Clear Filters' }).click();
+  assert.ok((await names()).length > got.length);
+  assert.equal(await p.getByRole('button', { name: 'Clear Filters' }).count(), 0);
+  assert.deepEqual(p.errors, []);
+});
+
 test('phone: every preview fits the width', async () => {
   const p = await open(browser, PAGE, { width: 390, height: 844 });
   for (const v of ['map', 'week', 'table']) {

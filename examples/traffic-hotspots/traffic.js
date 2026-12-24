@@ -271,12 +271,47 @@
     { id: 'calls', label: 'Calls', first: 'descending', text: function (z) { return z.calls.length; } }
   ];
 
+  // "9th Ave Southbound, 49th St to 42nd St" is 9th Ave, going southbound.
+  var PLACES = WEEK.streetNames.map(function (n) {
+    var m = /^(.+?) (\w+bound)\b/.exec(n);
+    return { street: m ? m[1] : n.split(', ')[0], way: m ? m[2] : '' };
+  });
+  function each(key) {
+    return PLACES.map(function (p) { return p[key]; })
+      .filter(function (v, i, all) { return v && all.indexOf(v) === i; })
+      .sort(function (a, b) { return a.localeCompare(b, 'en', { numeric: true }); });
+  }
+
   function tableView(el, first) {
     var ctx = first, by = COLUMNS[2], way = 'descending';
     var root = el.appendChild(make('div', 'traffic sheet'));
     var title = root.appendChild(make('h2'));
     var sub = root.appendChild(make('p', 'hint'));
+    var tools = root.appendChild(make('div', 'week-tools'));
+    var only = { street: '', way: '' }, menus = {};
+    [['street', 'Street', 'All Streets'], ['way', 'Direction', 'All Directions']].forEach(function (f) {
+      var pair = tools.appendChild(make('span', 'pair'));
+      var label = pair.appendChild(make('label', '', f[1]));
+      var menu = menus[f[0]] = pair.appendChild(make('select'));
+      label.htmlFor = menu.id = 'table-' + f[0];
+      menu.appendChild(new Option(f[2], ''));
+      each(f[0]).forEach(function (v) { menu.appendChild(new Option(v, v)); });
+      menu.addEventListener('change', function () { only[f[0]] = menu.value; draw(); });
+    });
+    var clear = tools.appendChild(make('button', 'btn', 'Clear Filters'));
+    clear.type = 'button';
+    clear.addEventListener('click', function () {
+      only.street = only.way = '';
+      draw();
+      menus.street.focus();        // the button is about to go
+    });
+    var count = tools.appendChild(make('span', 'meta'));
+    count.setAttribute('aria-live', 'polite');
+    function fits(p, street, way) { return (!street || p.street === street) && (!way || p.way === way); }
+
+    var none = make('p', 'hint');
     var table = root.appendChild(make('table', 'rows'));
+    root.appendChild(none);
     var top = table.appendChild(make('thead')).appendChild(make('tr'));
     var body = table.appendChild(make('tbody'));
     // The header is built once, so sorting from the keyboard keeps its place.
@@ -311,8 +346,23 @@
       heads.forEach(function (th, i) {
         if (COLUMNS[i] === by) th.setAttribute('aria-sort', way); else th.removeAttribute('aria-sort');
       });
+      // A choice that no street here has is off, so the two always agree.
+      ['street', 'way'].forEach(function (k) {
+        menus[k].value = only[k];
+        Array.prototype.forEach.call(menus[k].options, function (x) {
+          x.disabled = !!x.value && !PLACES.some(function (p) {
+            return k === 'street' ? fits(p, x.value, only.way) : fits(p, only.street, x.value);
+          });
+        });
+      });
+      var all = WEEK.streets(o), rows = all.filter(function (z) { return fits(PLACES[z.id], only.street, only.way); });
+      clear.hidden = !only.street && !only.way;
+      count.textContent = rows.length === all.length ? all.length + ' street sections' : rows.length + ' of ' + all.length + ' street sections';
+      table.hidden = !rows.length;
+      none.hidden = rows.length > 0;
+      none.textContent = 'Nothing here is slower than usual on ' + T.formatTime(o.time).replace(/ (?=\d)/, ' at ') + '.';
       body.textContent = '';
-      WEEK.streets(o).sort(compare).forEach(function (z) {
+      rows.sort(compare).forEach(function (z) {
         var tr = body.appendChild(make('tr'));
         COLUMNS.forEach(function (c) { tr.appendChild(make('td', c.cls, c.text(z, o))); });
       });

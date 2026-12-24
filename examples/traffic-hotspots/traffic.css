@@ -40,6 +40,8 @@
 .sheet h2 { margin: 0 0 var(--sp-4); font-size: 18px; line-height: 1.3; }
 .sheet .hint { margin: 0 0 var(--sp-14); }
 .week-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-10); margin-bottom: var(--sp-14); }
+.week-tools .pair { display: inline-flex; align-items: center; gap: var(--sp-7); }
+.week-tools [hidden] { display: none; }
 .week-tools select { width: auto; max-width: 100%; }
 .week { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
 .week th { font-weight: 400; font-size: var(--fs-xs); color: var(--ink-2); text-align: left; padding: 0; }
